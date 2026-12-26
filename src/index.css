@@ -150,6 +150,12 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.2rem 0;
+  text-align: center;
+}
+
+.katex-display > .katex {
+  display: inline-block;
+  text-align: left;
 }
 
 .katex {
@@ -190,6 +196,23 @@
 .zen-math-pair .katex {
   font-size: 0.98em;
   color: var(--m3-on-surface);
+}
+
+.zen-stage-shell {
+  min-height: calc(100vh - 6rem);
+  min-height: calc(100dvh - 6rem);
+}
+
+@media (max-width: 639px) {
+  .zen-math .katex {
+    font-size: 1.18em;
+  }
+  .zen-math-open .katex {
+    font-size: 1.1em;
+  }
+  .formula-spotlight-math .katex {
+    font-size: 1.14em;
+  }
 }
 
 /* One-shot staggered entrance for Zen memory flows & transform tracks */
