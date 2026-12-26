@@ -1,0 +1,277 @@
+import { ChapterModule } from '../../../types/curriculum';
+
+export const ch1IntroDe: ChapterModule = {
+  id: 'ch1-intro-de',
+  number: '01',
+  title: '微分方程導論與基礎名詞',
+  englishTitle: 'Introduction to DE (Class Notes 9/16 P.1–P.4)',
+  tagline: '工程數學建模循環表 → 微分方程分類（ODE / PDE）→ Order、Degree、Notation、Linear 與齊性名詞',
+  examOverview:
+    '依課堂筆記（IMG_3827–3830，9/16 P.1–P.4）完整還原第一章導論：從實際現象到電腦模擬的建模循環開始，認識 ODE 與 PDE 的差異，並熟記七大核心名詞，為第二章一階 ODE 解法做好定型準備。',
+  accentColor: '#5E5D59',
+  isConceptOnly: true,
+  sourceLabel: 'Drive 課堂筆記 IMG_3827–3830',
+  cheatSheet: [
+    {
+      title: '微分方程分類與核心名詞速查（Ch.01）',
+      entries: [
+        {
+          name: 'S.H.M 簡諧振盪模型',
+          latex: 'F = ma = -kx \\implies m\\frac{d^2x}{dt^2} + kx = 0 \\implies x(t) = A\\cos\\omega t,\\; \\omega = \\sqrt{\\frac{k}{m}}',
+        },
+        {
+          name: 'ODE vs PDE',
+          latex: "\\text{ODE: } U(x,y,y',y'',\\dots)=0; \\qquad \\text{PDE: } U(x,y,u_x,u_y,u_{xx},u_{xy},u_{yy})=0",
+        },
+        {
+          name: '線性 n 階 ODE 與齊性判斷',
+          latex: 'a_n(x)\\frac{d^ny}{dx^n}+\\cdots+a_1(x)\\frac{dy}{dx}+a_0(x)y = g(x) \\quad (g=0\\text{ 齊性},\\; g\\neq 0\\text{ 非齊性})',
+        },
+      ],
+    },
+  ],
+  topics: [
+    {
+      id: 'ch1-modeling-cycle',
+      code: '1.1',
+      title: '工程數學建模循環表與 S.H.M 實例',
+      englishTitle: 'Engineering Math Modeling Cycle & S.H.M. (9/16 P.1)',
+      examWeight: '高頻考點',
+      nodeRole: '核心起點',
+      parentIds: [],
+      edgeLabel: '實際現象 → 數學模型',
+      treeBlurb: '實際現象 ↔ 數學模型 → 數學解 → 電腦模擬（有誤差回頭修正），以 S.H.M 為例',
+      summary:
+        '對應課堂筆記 9/16 P.1：用循環圖看懂為什麼要學工程數學，以及如何從實際物理現象（如彈簧簡諧振盪 S.H.M）建立並驗證微分方程模型。',
+      diagramKind: 'modeling-cycle',
+      minimalFormulas: [
+        {
+          id: 'f1-1-shm',
+          label: 'S.H.M 簡諧振盪微分方程與解',
+          badge: '9/16 p.1',
+          intuition: '拉開彈簧放手後，加速度永遠跟位移唱反調（拉越遠拉回力越強），結果就會來回畫出永恆的餘弦波。',
+          frontPrompt: '由牛頓第二定律與虎克定律 F = ma = -kx 建立的簡諧振盪（S.H.M）二階 ODE 與其振盪解、角頻率為何？',
+          frontConditionLatex: 'F = ma = -kx',
+          latex: '\\begin{gathered} m\\frac{d^2 x}{dt^2} + kx = 0 \\\\[8pt] x(t) = A\\cos\\omega t \\\\[8pt] \\omega = \\sqrt{\\frac{k}{m}} \\end{gathered}',
+          cue: '手寫筆記中 $m\\frac{d^2x}{dx^2}$ 實為對時間二次微分 $m\\frac{d^2x}{dt^2}$，振盪角頻率為 $\\sqrt{k/m}$。',
+          exampleLatex: 'F = ma = -kx',
+          exampleLabel: '範例（彈簧質量系統）',
+        },
+      ],
+      derivations: [
+        {
+          id: 'd1-1-cycle',
+          title: '課堂脈絡：工程數學建模四步驟循環邏輯',
+          subtitle: '對應 9/16 P.1 筆記循環圖：建立模型、求解、模擬與誤差修正',
+          kind: 'derivation',
+          promptLatex: '\\text{實際現象} \\xrightarrow{\\text{建立/修正}} \\text{數學模型} \\xrightarrow{\\text{工程數學}} \\text{數學解} \\xrightarrow{\\text{電腦模擬}} \\text{模擬}',
+          steps: [
+            {
+              title: '由實際現象建立數學模型',
+              explanation: '觀察自然或工程系統（如彈簧質量系統），利用物理定律寫出描述變化率的微分方程式。',
+            },
+            {
+              title: '透過工程數學求出數學解並電腦模擬',
+              explanation: '用解析方法解出 $x(t)$ 後輸入電腦畫出模擬行為曲線，再與實際量測現象比對。',
+            },
+            {
+              title: '檢核誤差決定是否修正模型',
+              explanation: '若與實際現象完全吻合則不需修正；若有誤差（例如忽略了空氣阻力阻尼項），則回到第一步修正數學模型！',
+            },
+          ],
+          finalLatex: '\\text{完全正確：不修正} \\quad / \\quad \\text{有誤差：回頭修正模型}',
+        },
+      ],
+    },
+    {
+      id: 'ch1-ode-pde',
+      code: '1.2',
+      title: '微分方程式分類（ODE 與 PDE 解釋）',
+      englishTitle: 'Ordinary DE (ODE) vs Partial DE (PDE) (9/16 P.2)',
+      examWeight: '必考核心',
+      nodeRole: '主要方法',
+      parentIds: ['ch1-modeling-cycle'],
+      edgeLabel: '單變數 ODE vs 多變數 PDE',
+      treeBlurb: '單一自變數 y(x) 構成 ODE；多自變數 u(x,y) 與偏導數構成 PDE（Laplace / 薛丁格方程）',
+      summary:
+        '對應課堂筆記 9/16 P.2：清楚區分常微分方程（ODE）與偏微分方程（PDE）的定義、偏微符號與經典物理範例。',
+      minimalFormulas: [
+        {
+          id: 'f1-2-ode',
+          label: '常微分方程（Ordinary D.E., ODE）定義',
+          badge: '9/16 p.2',
+          intuition: '系統只跟著「單一變數」（像時間 $t$ 或位置 $x$）一路往前演變，變化率只有一個方向。',
+          frontPrompt: '什麼是常微分方程（ODE）？其一般構成形式與筆記經典例子為何？',
+          frontConditionLatex: 'y = y(x) \\; (\\text{單一自變數 } x)',
+          latex: "U(x, y, y', y'', \\dots) = 0",
+          cue: '未知函數 $y$ 只相依於**一個**自變數 $x$，因此只會出現一般全導數 $y\', y\'\'$！',
+          exampleLatex: "\\begin{gathered} y' + y = 3 \\\\[4pt] y'' - 4y = 2x \\end{gathered}",
+          exampleLabel: '範例題目（ODE）',
+        },
+        {
+          id: 'f1-2-pde',
+          label: '偏微分方程（Partial D.E., PDE）定義與經典範例',
+          badge: '9/16 p.2',
+          intuition: '像一整塊鐵板的溫度分布，同時隨「左右位置 $x$、上下位置 $y$（甚至時間 $t$）」一起變，必須拆開看各方向的偏斜率。',
+          visualKind: 'ode-vs-pde',
+          frontPrompt: '什麼是偏微分方程（PDE）？筆記列出的偏微符號與兩個經典物理 PDE（Laplace 與薛丁格方程）為何？',
+          frontConditionLatex: 'u = u(x, y) \\; (\\text{兩個以上自變數})',
+          latex: '\\begin{gathered} U(x, y, u_x, u_y, u_{xy}, u_{xx}, u_{yy}) = 0 \\\\[8pt] u_{xx} + u_{yy} = 0 \\quad (\\text{Laplace}) \\\\[8pt] -\\frac{\\hbar^2}{2m}\\nabla^2\\psi + V\\psi = i\\hbar\\frac{\\partial\\psi}{\\partial t} \\quad (\\text{Schr\\"odinger}) \\end{gathered}',
+          cue: '未知函數 $u$ 同時相依於**兩個以上**自變數（如 $x, y$ 或 $\\vec{r}, t$），出現偏導數 $u_x = \\frac{\\partial u}{\\partial x},\\; u_{xy} = \\frac{\\partial^2 u}{\\partial x\\partial y}$！',
+          exampleLatex: 'u_{xx} + u_{yy} = 0',
+          exampleLabel: '範例（Laplace 偏微分方程）',
+        },
+      ],
+      derivations: [
+        {
+          id: 'd1-2-ode-pde-diff',
+          title: '課堂對照：如何一眼分辨 ODE 與 PDE？',
+          subtitle: '對應 9/16 P.2：檢查「自變數個數」與「導數符號」',
+          kind: 'derivation',
+          promptLatex: '\\text{DE} \\longrightarrow \\begin{cases} \\text{ODE（常微分方程）} \\\\ \\text{PDE（偏微分方程）} \\end{cases}',
+          steps: [
+            {
+              title: '檢驗自變數只有 1 個 → ODE',
+              explanation: '只要未知函數 $y$ 是單一變數 $x$（或時間 $t$）的函數，構成的方程 $U(x, y, y\', y\'\', \\dots) = 0$ 就是常微分方程 ODE。',
+            },
+            {
+              title: '檢驗自變數有 2 個以上 → PDE',
+              explanation: '當未知函數 $u(x,y)$ 或波函數 $\\psi(\\vec{r}, t)$ 同時隨多個變數變化時，必須使用偏導數 $u_x, u_y, u_{xx}, u_{yy}, u_{xy}$，即為偏微分方程 PDE。',
+            },
+          ],
+          finalLatex: '\\text{1 個自變數} \\implies \\text{ODE}; \\qquad \\ge 2 \\text{ 個自變數} \\implies \\text{PDE}',
+        },
+        {
+          id: 'd1-2-ex-ode-pde',
+          title: '課堂範例判別：ODE vs PDE 實戰檢核',
+          subtitle: '對應 9/16 P.2 筆記中的四道方程式判別',
+          kind: 'worked-example',
+          promptLatex: "(1)\\; y'+y=3 \\quad (2)\\; y''-4y=2x \\quad (3)\\; u_{xx}+u_{yy}=0 \\quad (4)\\; -\\frac{\\hbar^2}{2m}\\nabla^2\\psi+V\\psi=i\\hbar\\frac{\\partial\\psi}{\\partial t}",
+          steps: [
+            {
+              title: '判別 (1) 與 (2)',
+              explanation: '未知函數皆為單變數 $y(x)$，只含 $y\', y\'\'$，故兩者皆為 **ODE**。',
+              latex: "(1)\\; y'+y=3 \\to \\text{ODE}, \\qquad (2)\\; y''-4y=2x \\to \\text{ODE}",
+            },
+            {
+              title: '判別 (3) Laplace equation 與 (4) Schrödinger equation',
+              explanation: '(3) 含 $x, y$ 兩自變數之偏導數 $u_{xx}, u_{yy}$；(4) 含空間 $\\vec{r}$ 與時間 $t$ 之偏導數，故皆為 **PDE**。',
+              latex: '(3)\\; \\text{Laplace equation} \\to \\text{PDE}, \\qquad (4)\\; \\text{Schr\\"odinger equation} \\to \\text{PDE}',
+            },
+          ],
+          finalLatex: '(1)(2)\\; \\text{ODE}; \\qquad (3)(4)\\; \\text{PDE}',
+        },
+      ],
+    },
+    {
+      id: 'ch1-terminology',
+      code: '1.3',
+      title: '七大核心名詞（Order・Degree・Notation・Linear・齊性）',
+      englishTitle: 'Order, Degree, Notation, Linear/Nonlinear & Homogeneous (9/16 P.3–P.4)',
+      examWeight: '必考核心',
+      nodeRole: '實戰整合',
+      parentIds: ['ch1-ode-pde'],
+      edgeLabel: '七大名詞定型 → 進入 Ch.02',
+      treeBlurb: 'Order 階數、Degree 次數（先有理化）、4 種符號、Linear/Nonlinear 與齊性/非齊性',
+      summary:
+        '對應課堂筆記 9/16 P.3–P.4 完整的七大核心名詞整理，熟練判斷後即可無縫進入第二章 First-order Differential Equations！',
+      minimalFormulas: [
+        {
+          id: 'f1-3-order-deg',
+          label: '1. Order 階數 ＆ 2. Degree 次數',
+          badge: '9/16 p.3',
+          intuition: 'Order 是看「最多微了幾次」，Degree 是先把根號和分母清乾淨後，看「最高階導數被乘了幾次方」。',
+          frontPrompt: '微分方程的「Order（階數）」與「Degree（次數）」如何定義？求 Degree 前務必先做什麼處理？',
+          frontConditionLatex: "\\text{Order} = \\;?, \\qquad \\text{Degree} = \\;?",
+          latex: '\\begin{gathered} \\text{Order} = \\text{最高階導數之階數} \\\\[8pt] \\text{Degree} = \\text{先將 DE「有理化」後，最高階導數之次方} \\end{gathered}',
+          cue: '先看最高微幾次（Order），再把根號／分母導數「有理化」後看最高階導數的次方（Degree）！',
+          exampleLatex: 'a_1(x)\\frac{dy}{dx} + a_0(x)y = g(x)',
+          exampleLabel: '範例（判別 Order 與 Degree）',
+        },
+        {
+          id: 'f1-3-notation',
+          label: '3. Notation 四種導數符號',
+          badge: '9/16 p.3',
+          intuition: '四種寫法說的都是同一件事「求變化率」，只是不同領域為了省筆畫各有習慣的簡寫。',
+          frontPrompt: '工程數學筆記中最常交替出現的四套微分符號（Leibniz, Prime, Newton, Subscript）怎麼寫？',
+          frontConditionLatex: '\\text{Leibniz / Prime / Newton / Subscript}',
+          latex: "\\begin{gathered} \\text{Leibniz：}\\; \\frac{dy}{dx},\\; \\frac{d^2y}{dx^2} \\\\[6pt] \\text{Prime：}\\; y',\\; y'',\\; y''' \\\\[6pt] \\text{Newton：}\\; \\dot{y},\\; \\ddot{y},\\; \\dddot{y} \\\\[6pt] \\text{Subscript：}\\; u_x,\\; u_y \\end{gathered}",
+          cue: '力學對時間 $t$ 微分常用 Newton 點號 $\\dot{y},\\ddot{y}$；偏微常用 Subscript 下標 $u_x, u_y$。',
+        },
+        {
+          id: 'f1-3-linear-non',
+          label: '4. Linear 線性 ＆ 5. Nonlinear 非線性',
+          badge: '9/16 p.3',
+          intuition: '「線性」就是未知函數 $y$ 和它的導數都乖乖站成一次方、不互相打架也不鑽進 $\\sin/e^\\cdot$ 裡；一旦互乘或變彎曲就是非線性。',
+          frontPrompt: '線性 n 階 ODE 的標準通式為何？哪些項目出現時會立刻變成 Nonlinear 非線性？',
+          frontConditionLatex: 'a_n(x)\\frac{d^ny}{dx^n} + a_{n-1}(x)\\frac{d^{n-1}y}{dx^{n-1}} + \\cdots + a_1(x)\\frac{dy}{dx} + a_0(x)y = g(x)',
+          latex: '\\begin{gathered} a_n(x)\\frac{d^ny}{dx^n} + \\cdots + a_1(x)\\frac{dy}{dx} + a_0(x)y = g(x) \\\\[8pt] \\text{線性：Degree 不能 } \\ge 2 \\text{ 且係數只含 } x \\end{gathered}',
+          cue: '只要 $y$ 或其導數出現「次方 $\\ge 2$」、「彼此相乘」或「包進超越函數（$e^{y\'}$, $\\sin y$）」就是非線性！',
+          exampleLatex: "\\text{非線性範例：}\\; (y')^2,\\quad e^{y'},\\quad \\sin y",
+          exampleLabel: '範例（辨認非線性項）',
+        },
+        {
+          id: 'f1-3-hom',
+          label: '6. Homogeneous 齊性 ＆ 7. Nonhomogeneous 非齊性',
+          badge: '9/16 p.4',
+          intuition: '右側 $g(x)$ 就是「外力推手」：沒人推它（$g=0$）靠自己自然擺動叫齊性；有人在外面持續推或供電（$g\\neq 0$）叫非齊性。',
+          frontPrompt: '對線性 ODE 而言，如何從右側項 g(x) 區分 Homogeneous（齊性）與 Nonhomogeneous（非齊性）？物理意義為何？',
+          frontConditionLatex: "a_n(x)y^{(n)} + \\cdots + a_0(x)y = g(x)",
+          latex: '\\begin{gathered} g(x) = 0 \\implies \\text{齊性 DE（無外在效應）} \\\\[8pt] g(x) \\neq 0 \\implies \\text{非齊性 DE（有外在效應）} \\end{gathered}',
+          cue: '例：$2y\'\'-y\'+3y=0$ 為齊性；$2y\'\'-y\'+3y=x+2$ 為非齊性！',
+          exampleLatex: "\\begin{gathered} 2y'' - y' + 3y = 0 \\\\[4pt] 2y'' - y' + 3y = x + 2 \\end{gathered}",
+          exampleLabel: '範例題目（齊性 vs 非齊性）',
+        },
+      ],
+      derivations: [
+        {
+          id: 'd1-3-checklist',
+          title: '課堂定型 SOP：拿到一條 ODE 的四步快速體檢',
+          subtitle: '對應 9/16 P.3–P.4：接軌第二章 First-order DE 的判斷流程',
+          kind: 'derivation',
+          promptLatex: "a_1(x)\\frac{dy}{dx} + a_0(x)y = g(x)",
+          steps: [
+            {
+              title: 'Step 1：看階數 Order（最高導數階數）',
+              explanation: '最高僅到一階導數 $\\frac{dy}{dx}$ → 歸入 **Ch.02 一階常微分方程**；二階以上 → 歸入 **Ch.03 高階常微分方程**。',
+            },
+            {
+              title: 'Step 2：看線性與次數（先有理化確認 Degree = 1 且無超越項）',
+              explanation: '確認無 $(y\')^2, y\\cdot y\', e^{y\'}, \\sin y$ 即為線性 ODE。',
+            },
+            {
+              title: 'Step 3：看齊性 g(x) = 0（HODE）或 g(x) ≠ 0（NHODE）',
+              explanation: '齊性先求齊次解 $y_h$；非齊性則再求外在效應造成的特解 $y_p$！',
+            },
+          ],
+          finalLatex: '\\text{定型完成（Order + Linear + HODE/NHODE）} \\implies \\text{進入 Ch.02 求解！}',
+        },
+        {
+          id: 'd1-3-ex-terms',
+          title: '課堂範例實戰：筆記原題名詞判別',
+          subtitle: '對應 9/16 P.3–P.4 筆記實際寫出的四組判別範例',
+          kind: 'worked-example',
+          promptLatex: "(1)\\; a_1(x)\\frac{dy}{dx}+a_0(x)y=g(x) \\quad (2)\\; 2y''-y'+3y=0 \\quad (3)\\; 2y''-y'+3y=x+2 \\quad (4)\\; (y')^2,\\; e^{y'},\\; \\sin y",
+          steps: [
+            {
+              title: '判別 (1)：a₁(x) dy/dx + a₀(x) y = g(x)',
+              explanation: '最高階導數為一階（Order = 1）、次數為 1、係數只含 $x$，即為 **Linear 1st-order ODE**（進入 CH.02 主軸）。',
+              latex: '\\text{Linear 1st-order ODE}',
+            },
+            {
+              title: '判別 (2) 2y\'\' - y\' + 3y = 0 與 (3) 2y\'\' - y\' + 3y = x + 2',
+              explanation: '(2) 右側 $g(x) = 0$（無外在效應）為**齊性 DE**；(3) 右側 $g(x) = x + 2 \\neq 0$（有外在效應）為**非齊性 DE**。',
+              latex: '(2)\\; \\text{齊性 DE (Homogeneous)}, \\qquad (3)\\; \\text{非齊性 DE (Nonhomogeneous)}',
+            },
+            {
+              title: '判別 (4)：(y\')²、e^(y\')、sin(y)',
+              explanation: '導數出現 2 次以上或落入超越函數（Transcendental Function），皆屬 **Nonlinear 非線性**！',
+              latex: "(y')^2,\\; e^{y'},\\; \\sin y \\implies \\text{Nonlinear（非線性）}",
+            },
+          ],
+          finalLatex: '\\text{階數＋次數（先有理化）＋線性／非線性＋齊性／非齊性}',
+        },
+      ],
+    },
+  ],
+};
