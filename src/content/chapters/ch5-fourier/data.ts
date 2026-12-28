@@ -206,6 +206,10 @@ export const ch5Fourier: ChapterModule = {
           id: 'f5-2-fs-main',
           label: '區間 [-p, p] 實數傅立葉級數展開式',
           badge: '12/9 p.3 ★ 必背 1',
+          examCue: {
+            tag: '#背',
+            note: '12/09 00:37–00:42：老師在黑板直接標上橘色 **`"背"`** 字並劃紅底線！並特別提醒：考試考傅立葉時先把展開式這一條寫出來，後面就算算不出來，至少證明你懂 F.S. 的精神（能拿基本分）。',
+          },
           intuition: '不管原函數長得多尖銳（方波、鋸齒波），都能用「平均高度 $\\frac{a_0}{2}$ ＋ 一堆不同頻率的平滑 $\\cos/\\sin$ 波」層層疊加拼出來！',
           frontPrompt: '在週期 2p 的區間 [-p, p] 上，以三角正交集展開 f(x) 的傅立葉級數主公式為何？',
           frontConditionLatex: '\\left\\{1,\\; \\cos\\frac{\\pi}{p}x,\\; \\cos\\frac{2\\pi}{p}x,\\dots,\\; \\sin\\frac{\\pi}{p}x,\\; \\sin\\frac{2\\pi}{p}x,\\dots\\right\\} \\text{ 在 } [-p, p] \\text{ 正交}',
@@ -425,6 +429,10 @@ export const ch5Fourier: ChapterModule = {
           id: 'f5-4-complex-fs',
           label: '複數傅立葉級數展開式與係數 c_n',
           badge: '12/9 p.5',
+          examCue: {
+            tag: '老師注意',
+            note: '12/09 02:06–02:07：老師特別叮嚀複數展開式與 $c_n$ 積分指數正負號相反（$c_n$ 配 $e^{-i\\frac{n\\pi}{p}x}$），且指標 $n$ 必須涵蓋 **$-\\infty$ 到 $+\\infty$**（$0, \\pm 1, \\pm 2, \\dots$）。',
+          },
           intuition: '把原本要分開算三次的 $a_0, a_n, b_n$ 全部打包成同一條指數積分 $c_n$，對指數類函數特別好算。',
           frontPrompt: '複數形式傅立葉級數的雙邊總和展開式，以及複係數 c_n（含 n 的取值範圍）公式為何？',
           frontConditionLatex: 'f(x) = \\sum_{n=?}^\\infty c_n\\, ?, \\qquad c_n = \\;?',
@@ -509,7 +517,7 @@ export const ch5Fourier: ChapterModule = {
           badge: '12/9 p.6',
           examCue: {
             tag: '必考提示',
-            note: '12/16 00:17 & 00:32：微積分課無法直接證出的 $\\int_0^\\infty \\frac{\\sin\\alpha}{\\alpha}\\,d\\alpha = \\frac{\\pi}{2}$，考試會直接考你任選一個好算的函數（如對稱方波）配 F.I. 推出來，不一定要跟課本同一題！',
+            note: '12/09 02:38 & 02:41：主展開式上下限是 **$0$ 到 $\\infty$**（$A(\\alpha), B(\\alpha)$ 才是 $-\\infty$ 到 $\\infty$），考試寫 F.I. 先寫這三條就不會拿零分！｜12/16 00:17 & 00:32：$\\int_0^\\infty \\frac{\\sin\\alpha}{\\alpha}\\,d\\alpha = \\frac{\\pi}{2}$ 考試會直接考你任選好算函數（如對稱方波）配 F.I. 證出來。',
           },
           intuition: '當函數「不再重複（週期拉到無限大 $p\\to\\infty$）」時，原本一根根分開的離散頻率越擠越密，最後融合成一條連續的頻譜積分！',
           visualKind: 'fs-to-fi',

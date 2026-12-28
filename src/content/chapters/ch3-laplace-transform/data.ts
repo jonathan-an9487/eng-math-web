@@ -595,6 +595,10 @@ export const ch3LaplaceTransform: ChapterModule = {
           id: 'f4-5-div-t',
           label: '轉換的積分（時域除 t）與反轉換三路圖',
           badge: '11/25 p.4',
+          examCue: {
+            tag: '加分提示',
+            note: '11/25 01:29：證明 $\\mathcal{L}\\{\\frac{1}{t}f(t)\\}=\\int_s^\\infty F(\\sigma)\\,d\\sigma$ 時，若把交換積分順序的推導邏輯寫出來，老師明說「會給你很高的分數」！',
+          },
           intuition: '反轉換直接查不到表時，可以「先在 $s$ 域微分（消 $\\ln$）或積分（幫平方分母降次）」，繞道翻回 $t$ 域再除回或乘回 $t$！',
           frontPrompt: '時域除以 t 的 Laplace 轉換公式為何？當 F(s) 直接反轉換不出來時，三路橋接圖的左右兩路各怎麼繞道求解？',
           frontConditionLatex: '\\mathcal{L}\\!\\left\\{\\frac{1}{t}f(t)\\right\\} = \\;?, \\qquad H(s) = \\int_s^\\infty F(\\sigma)\\,d\\sigma, \\quad G(s) = -F\'(s)',
@@ -747,6 +751,10 @@ export const ch3LaplaceTransform: ChapterModule = {
           id: 'f4-6-int',
           label: '積分之轉換（由摺積取 g(t) = 1 推出）',
           badge: '11/25 p.3–p.4',
+          examCue: {
+            tag: '老師注意',
+            note: '11/25 01:11–01:12：老師強調這條「**非常重要**」——把 $\\int_0^t f(\\tau)\\,d\\tau$ 視為摺積 $f * 1$（其中 $G(s)=\\frac{1}{s}$），轉過去就是 $\\frac{F(s)}{s}$；反過來分母每多一個 $s$ 就是多積分一次！',
+          },
           intuition: '時域「微分一次＝乘 $s$」，反過來時域「從 $0$ 積分到 $t$ 一次＝除以 $s$」，形成完美的乘除對稱！',
           frontPrompt: '把定積分 ∫₀ᵗ f(τ)dτ 看成 f * 1，可得時域積分與反轉換分母多一個 s 的哪條速算公式？',
           frontConditionLatex: '\\mathcal{L}\\!\\left\\{\\int_0^t f(\\tau)\\,d\\tau\\right\\} = \\;?, \\qquad \\mathcal{L}^{-1}\\!\\left\\{\\frac{F(s)}{s}\\right\\} = \\;?',
