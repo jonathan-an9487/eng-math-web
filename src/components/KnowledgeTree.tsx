@@ -323,7 +323,7 @@ export const KnowledgeTree: React.FC<KnowledgeTreeProps> = ({
         </h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-m3-on-surface-variant">
           {edition === 'final'
-            ? '依課程大綱拆出期中考後範圍（Ch.04–Ch.06）：實線節點為已解析手寫筆記，虛線節點為待補課綱預留位。'
+            ? '期中考後期末考完整範圍（Ch.04 Laplace 轉換 4.1–4.7 ＋ Ch.05 傅立葉分析 5.1–5.6）；點選任意節點進入公式禪模式與例題。'
             : '點選任意單元節點即可進入簡述、公式與題目筆記；實線代表章內推演順序，虛線代表跨章觀念銜接。'}
         </p>
       </div>

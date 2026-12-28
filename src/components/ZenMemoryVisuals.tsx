@@ -538,6 +538,86 @@ export const ZenMemoryContent: React.FC<{ formula: MinimalFormula }> = ({ formul
         />
       );
 
+    case 'f5-6-time-shift':
+      return (
+        <CumulativeTransformTracks
+          tracks={[
+            {
+              label: '左移範例・抓出 x₀ = -3 負負得正',
+              linkHighlightFrom: 1,
+              items: [
+                {
+                  kind: 'formula',
+                  latex: 'e^{-5|x+3|}',
+                  linkedSplit: { prefix: 'e^{-5|', target: 'x+3', suffix: '|}' },
+                },
+                { kind: 'arrow', label: '抓 x₀=−3', width: 62 },
+                { kind: 'formula', latex: '\\frac{10}{25+\\omega^2}' },
+                { kind: 'arrow', label: '×e^(−iωx₀)', width: 68 },
+                { kind: 'formula', latex: '\\frac{10}{25+\\omega^2}e^{i3\\omega}' },
+              ],
+            },
+          ]}
+        />
+      );
+
+    case 'f5-6-modulation':
+      return (
+        <CumulativeTransformTracks
+          tracks={[
+            {
+              label: '正轉換・蓋住複指數平移 ω',
+              linkHighlightFrom: 1,
+              items: [
+                {
+                  kind: 'formula',
+                  latex: 'e^{i3x}e^{-2x}H(x)',
+                  linkedSplit: { prefix: '', target: 'e^{i3x}', suffix: 'e^{-2x}H(x)' },
+                },
+                { kind: 'arrow', label: '蓋住 eⁱ³ˣ', width: 58 },
+                { kind: 'formula', latex: '\\frac{1}{2+i\\omega}' },
+                { kind: 'arrow', label: 'ω → ω−3', width: 58 },
+                { kind: 'formula', latex: '\\frac{1}{2+i(\\omega-3)}' },
+              ],
+            },
+            {
+              label: '反轉換・遇二次分母立刻配方',
+              items: [
+                { kind: 'formula', latex: '\\omega^2 - 4\\omega + 13' },
+                { kind: 'arrow', label: '配方', width: 54 },
+                { kind: 'formula', latex: '(\\omega - 2)^2 + 3^2' },
+                { kind: 'arrow', label: '反查', width: 54 },
+                { kind: 'formula', latex: '\\frac{1}{6}e^{-3|x|}e^{i2x}' },
+              ],
+            },
+          ]}
+        />
+      );
+
+    case 'f5-6-duality':
+      return (
+        <CumulativeTransformTracks
+          tracks={[
+            {
+              label: '先寫已知基底轉換',
+              items: [
+                { kind: 'formula', latex: 'e^{-2x}H(x)' },
+                { kind: 'arrow', label: 'ℱ 轉換', width: 58 },
+                { kind: 'formula', latex: '\\frac{1}{2+i\\omega}' },
+              ],
+            },
+            {
+              label: '套對偶：ω → x，x → −ω，外乘 2π',
+              items: [
+                { kind: 'formula', latex: '\\frac{1}{2+ix}' },
+                { kind: 'arrow', label: '對偶 ×2π', width: 66 },
+                { kind: 'formula', latex: '2\\pi e^{2\\omega}H(-\\omega)' },
+              ],
+            },
+          ]}
+        />
+      );
+
     default:
       return (
         <p>

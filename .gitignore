@@ -1,6 +1,8 @@
 node_modules/
 dist/
 notes-inbox/
+lectures-work/
+.venv/
 .agents/
 .env
 .env.*

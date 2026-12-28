@@ -1017,6 +1017,284 @@ function genFourierComplexExp(): QuizProblem {
   };
 }
 
+function genFourierFtCombo(): QuizProblem {
+  const c1 = pick([1, 2, 3, 4, 5]);
+  const a = pick([2, 3, 4, 5, 6]);
+  const c2 = pick([1, 2, 3, 4, 5]);
+  const b = pick([2, 3, 4, 5, 6, 7]);
+  const c3 = pick([-3, -2, -1, 1, 2, 3]);
+
+  const term1 = c1 === 1 ? `e^{-${a}x}H(x)` : `${c1}e^{-${a}x}H(x)`;
+  const term2 = c2 === 1 ? `e^{-${b}|x|}` : `${c2}e^{-${b}|x|}`;
+  const term3 = c3 === 1 ? '+ \\delta(x)' : c3 === -1 ? '- \\delta(x)' : c3 > 0 ? `+ ${c3}\\delta(x)` : `- ${Math.abs(c3)}\\delta(x)`;
+  const ans1 = c1 === 1 ? `\\frac{1}{${a} + i\\omega}` : `\\frac{${c1}}{${a} + i\\omega}`;
+  const ans2 = `\\frac{${2 * c2 * b}}{${b * b} + \\omega^2}`;
+  const ans3 = c3 > 0 ? `+ ${c3}` : `- ${Math.abs(c3)}`;
+  const ans = `${ans1} + ${ans2} ${ans3}`;
+
+  return {
+    id: nextUid('ft-combo'),
+    templateId: 'fourier-ft-combo',
+    chapterKey: 'ch5',
+    chapterLabel: 'Ch.05 傅立葉分析',
+    topicTag: '5.6 CS 常見函數組合技',
+    sourceStyle: '仿 12/16 & 12/23 板書',
+    isExamStyle: true,
+    promptText: '使用 CS 慣例（$e^{-i\\omega x}$）求下列傅立葉轉換：',
+    promptLatex: `\\mathcal{F}\\{${term1} + ${term2} ${term3}\\}`,
+    hint: '套線性特性拆成三項：單邊 $\\frac{1}{a+i\\omega}$、雙邊 $\\frac{2b}{b^2+\\omega^2}$、脈衝 $1$。',
+    steps: [
+      {
+        title: '套線性性質逐項拆開',
+        explanation: '常數提出，各自套用 CS 四大常見轉換表：',
+        latex: `${c1}\\mathcal{F}\\{e^{-${a}x}H(x)\\} + ${c2}\\mathcal{F}\\{e^{-${b}|x|}\\} ${c3 > 0 ? '+' : '-'} ${Math.abs(c3)}\\mathcal{F}\\{\\delta(x)\\}`,
+      },
+      {
+        title: '代入公式化簡',
+        explanation: `注意雙邊項分子為 $${c2}\\times 2\\times ${b} = ${2 * c2 * b}$、脈衝轉換為 $1$：`,
+        latex: ans,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFourierFtTimeShift(): QuizProblem {
+  const isOneSided = pick([true, false]);
+  const a = pick([2, 3, 4, 5, 6]);
+  const x0 = pick([-5, -4, -3, -2, 2, 3, 4, 5]);
+  const shiftArg = x0 > 0 ? `x - ${x0}` : `x + ${Math.abs(x0)}`;
+  const phaseExp = x0 > 0 ? `e^{-i${x0}\\omega}` : `e^{i${Math.abs(x0)}\\omega}`;
+
+  if (isOneSided) {
+    const baseAns = `\\frac{1}{${a} + i\\omega}`;
+    const ans = `${baseAns}\\,${phaseExp}`;
+    return {
+      id: nextUid('ft-shift'),
+      templateId: 'fourier-ft-time-shift',
+      chapterKey: 'ch5',
+      chapterLabel: 'Ch.05 傅立葉分析',
+      topicTag: '5.6 時移特性（Time-Shifting）',
+      sourceStyle: '仿 12/23 特性 2 板書',
+      isExamStyle: true,
+      promptText: '利用時移特性（$e^{-i\\omega x}$ 慣例）求下列傅立葉轉換：',
+      promptLatex: `\\mathcal{F}\\{e^{-${a}(${shiftArg})}H(${shiftArg})\\}`,
+      hint: `先寫成 $x - (${x0})$ 找出平移量 $x_0 = ${x0}$，基底轉換再乘 $e^{-i\\omega x_0}$。`,
+      steps: [
+        {
+          title: '寫出基底函數轉換',
+          explanation: `基底 $f(x) = e^{-${a}x}H(x)$ 之轉換為：`,
+          latex: `F(\\omega) = ${baseAns}`,
+        },
+        {
+          title: `套時移特性 x₀ = ${x0}`,
+          explanation: `乘上相位因子 $e^{-i\\omega(${x0})} = ${phaseExp}$：`,
+          latex: ans,
+        },
+      ],
+      answerLatex: ans,
+    };
+  }
+
+  const baseAns = `\\frac{${2 * a}}{${a * a} + \\omega^2}`;
+  const ans = `${baseAns}\\,${phaseExp}`;
+  return {
+    id: nextUid('ft-shift'),
+    templateId: 'fourier-ft-time-shift',
+    chapterKey: 'ch5',
+    chapterLabel: 'Ch.05 傅立葉分析',
+    topicTag: '5.6 時移特性（Time-Shifting）',
+    sourceStyle: '仿 12/23 特性 2 板書',
+    isExamStyle: true,
+    promptText: '利用時移特性（$e^{-i\\omega x}$ 慣例）求下列傅立葉轉換：',
+    promptLatex: `\\mathcal{F}\\{e^{-${a}|${shiftArg}|}\\}`,
+    hint: `將 $|${shiftArg}|$ 看成 $|x - (${x0})|$，找出 $x_0 = ${x0}$ 後乘上 $e^{-i\\omega x_0}$。`,
+    steps: [
+      {
+        title: '寫出基底函數轉換',
+        explanation: `基底 $f(x) = e^{-${a}|x|}$ 之轉換為：`,
+        latex: `F(\\omega) = ${baseAns}`,
+      },
+      {
+        title: `套時移特性 x₀ = ${x0}`,
+        explanation: `乘上相位因子 $e^{-i\\omega(${x0})} = ${phaseExp}$：`,
+        latex: ans,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFourierFtModulation(): QuizProblem {
+  const gcdInt = (x: number, y: number): number => {
+    let p = Math.abs(x);
+    let q = Math.abs(y);
+    while (q !== 0) {
+      const tmp = q;
+      q = p % q;
+      p = tmp;
+    }
+    return p || 1;
+  };
+
+  const w0 = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
+  const a = pick([2, 3, 4, 5]);
+  const m = pick([1, 2, 3, 4, 6]);
+  const bCoef = -2 * w0;
+  const cCoef = w0 * w0 + a * a;
+
+  const denomExpanded = formatLinearCombination([
+    { coef: 1, body: '\\omega^2' },
+    { coef: bCoef, body: '\\omega' },
+    { coef: cCoef, body: '' },
+  ]);
+  const shiftedFactor = w0 > 0 ? `(\\omega - ${w0})^2` : `(\\omega + ${Math.abs(w0)})^2`;
+  const modExp = w0 === 1 ? 'e^{ix}' : w0 === -1 ? 'e^{-ix}' : w0 > 0 ? `e^{i${w0}x}` : `e^{-i${Math.abs(w0)}x}`;
+
+  const twoA = 2 * a;
+  const g = gcdInt(m, twoA);
+  const numR = m / g;
+  const denR = twoA / g;
+  const coefLatex = denR === 1 ? (numR === 1 ? '' : `${numR}`) : `\\frac{${numR}}{${denR}}`;
+  const ans = `${coefLatex}e^{-${a}|x|}${modExp}`;
+
+  return {
+    id: nextUid('ft-mod'),
+    templateId: 'fourier-ft-modulation',
+    chapterKey: 'ch5',
+    chapterLabel: 'Ch.05 傅立葉分析',
+    topicTag: '5.6 調變特性（反轉換配方）',
+    sourceStyle: '仿 12/23 特性 3 板書',
+    isExamStyle: true,
+    promptText: '先配方再套調變特性，求下列反傅立葉轉換（$e^{-i\\omega x}$ 慣例）：',
+    promptLatex: `\\mathcal{F}^{-1}\\!\\left\\{\\frac{${m}}{${denomExpanded}}\\right\\}`,
+    hint: `將分母配方為 $${shiftedFactor} + ${a}^2$，分子配成 $2a = ${twoA}$，再補上調變因子 $${modExp}$！`,
+    steps: [
+      {
+        title: '將不可約二次分母配方',
+        explanation: `找出 $a = ${a}$ 與 $\\omega_0 = ${w0}$：`,
+        latex: `\\frac{${m}}{${shiftedFactor} + ${a}^2}`,
+      },
+      {
+        title: `配齊分子 2a = ${twoA} 並取反轉換`,
+        explanation: `提出係數 $\\frac{${m}}{${twoA}}$${g > 1 ? `（約分為 $\\frac{${numR}}{${denR}}$）` : ''}，套調變反轉換 $\\omega - (${w0}) \\to ${modExp}$：`,
+        latex: `${coefLatex || '1'}\\,\\mathcal{F}^{-1}\\!\\left\\{\\frac{${twoA}}{${shiftedFactor} + ${a}^2}\\right\\} = ${ans}`,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFourierFtDuality(): QuizProblem {
+  const isComplexSingle = pick([true, false]);
+  const a = pick([2, 3, 4, 5, 6]);
+
+  if (isComplexSingle) {
+    const ans = `2\\pi e^{${a}\\omega}H(-\\omega)`;
+    return {
+      id: nextUid('ft-dual'),
+      templateId: 'fourier-ft-duality',
+      chapterKey: 'ch5',
+      chapterLabel: 'Ch.05 傅立葉分析',
+      topicTag: '5.6 對偶理論（Duality）',
+      sourceStyle: '仿 12/23 特性 4 板書',
+      isExamStyle: true,
+      promptText: '利用對偶理論（$F(x) \\to 2\\pi f(-\\omega)$）求下列傅立葉轉換：',
+      promptLatex: `\\mathcal{F}\\!\\left\\{\\frac{1}{${a} + ix}\\right\\}`,
+      hint: `先找誰轉成 $\\frac{1}{${a} + i\\omega}$，再把 $x$ 全部換成 $-\\omega$ 並外乘 $2\\pi$！`,
+      steps: [
+        {
+          title: '寫出已知的基底轉換對',
+          explanation: `由 CS 常見函數表知 $f(x) = e^{-${a}x}H(x)$：`,
+          latex: `e^{-${a}x}H(x) \\xrightarrow{\\mathcal{F}} \\frac{1}{${a} + i\\omega}`,
+        },
+        {
+          title: '套對偶理論 ω → x，x → -ω，外乘 2π',
+          explanation: '注意每個 $x$ 都要換成 $-\\omega$（包含 $H(-\\omega)$）：',
+          latex: `\\frac{1}{${a} + ix} \\xrightarrow{\\mathcal{F}} 2\\pi e^{-${a}(-\\omega)}H(-\\omega) = ${ans}`,
+        },
+      ],
+      answerLatex: ans,
+    };
+  }
+
+  const twoA = 2 * a;
+  const aSq = a * a;
+  const ans = `2\\pi e^{-${a}|\\omega|}`;
+  return {
+    id: nextUid('ft-dual'),
+    templateId: 'fourier-ft-duality',
+    chapterKey: 'ch5',
+    chapterLabel: 'Ch.05 傅立葉分析',
+    topicTag: '5.6 對偶理論（Duality）',
+    sourceStyle: '仿 12/23 特性 4 板書',
+    isExamStyle: true,
+    promptText: '利用對偶理論（$F(x) \\to 2\\pi f(-\\omega)$）求下列傅立葉轉換：',
+    promptLatex: `\\mathcal{F}\\!\\left\\{\\frac{${twoA}}{${aSq} + x^2}\\right\\}`,
+    hint: `先找誰轉成 $\\frac{${twoA}}{${a}^2 + \\omega^2}$，再套 $F(x) \\to 2\\pi f(-\\omega)$（注意 $|-\\omega| = |\\omega|$）。`,
+    steps: [
+      {
+        title: '寫出已知的基底轉換對',
+        explanation: `由雙邊指數轉換知 $f(x) = e^{-${a}|x|}$：`,
+        latex: `e^{-${a}|x|} \\xrightarrow{\\mathcal{F}} \\frac{${twoA}}{${a}^2 + \\omega^2}`,
+      },
+      {
+        title: '套對偶理論 ω → x，x → -ω，外乘 2π',
+        explanation: '因絕對值為偶函數 $|-\\omega| = |\\omega|$：',
+        latex: `\\frac{${twoA}}{${aSq} + x^2} \\xrightarrow{\\mathcal{F}} 2\\pi e^{-${a}|-\\omega|} = ${ans}`,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFourierFtOde(): QuizProblem {
+  // Backward constructed from FB 20261223 課堂練習3: y'' + (a+b)y' + ab y = m(b-a) δ(x)
+  const [a, b] = pickDistinct([1, 2, 3, 4, 5], 2).sort((x, y) => x - y);
+  const m = pick([1, 2, 3]);
+  const p = a + b;
+  const q = a * b;
+  const k = m * (b - a);
+
+  const rhs = k === 1 ? '\\delta(x)' : `${k}\\delta(x)`;
+  const eA = a === 1 ? 'e^{-x}' : `e^{-${a}x}`;
+  const eB = b === 1 ? 'e^{-x}' : `e^{-${b}x}`;
+  const ans = m === 1 ? `(${eA} - ${eB})H(x)` : `${m}(${eA} - ${eB})H(x)`;
+  const pfCore = `\\frac{1}{${a} + i\\omega} - \\frac{1}{${b} + i\\omega}`;
+  const pfFull = m === 1 ? pfCore : `${m}\\left(${pfCore}\\right)`;
+
+  return {
+    id: nextUid('ft-ode'),
+    templateId: 'fourier-ft-ode',
+    chapterKey: 'ch5',
+    chapterLabel: 'Ch.05 傅立葉分析',
+    topicTag: '5.6 F.T. 解二階 ODE（含脈衝）',
+    sourceStyle: '仿 FB 20261223 課堂練習3',
+    isExamStyle: true,
+    promptText: '利用傅立葉轉換（$e^{-i\\omega x}$ 慣例）解下列微分方程：',
+    promptLatex: `y'' + ${p}y' + ${q}y = ${rhs}`,
+    hint: '在 $e^{-i\\omega x}$ 慣例下 $\\mathcal{F}\\{y\'\\}=i\\omega Y(\\omega),\\; \\mathcal{F}\\{y\'\'\\}=(i\\omega)^2 Y(\\omega),\\; \\mathcal{F}\\{\\delta(x)\\}=1$，拆成部分分式再逐項反轉換！',
+    steps: [
+      {
+        title: '兩側同取 F.T.（e^(-iωx) 慣例）',
+        explanation: '代入導數性質與 $\\mathcal{F}\\{\\delta(x)\\} = 1$：',
+        latex: `\\left[(i\\omega)^2 + ${p}(i\\omega) + ${q}\\right] Y(\\omega) = ${k}`,
+      },
+      {
+        title: '因式分解並做部分分式展開',
+        explanation: `分母分解為 $(${a}+i\\omega)(${b}+i\\omega)$，係數差為 $${b}-${a}=${b - a}$：`,
+        latex: `Y(\\omega) = \\frac{${k}}{(${a} + i\\omega)(${b} + i\\omega)} = ${pfFull}`,
+      },
+      {
+        title: '套 CS 單邊指數表取反轉換',
+        explanation: '由 $\\mathcal{F}^{-1}\\left\\{\\frac{1}{c + i\\omega}\\right\\} = e^{-cx}H(x)$ 得解：',
+        latex: `y(x) = ${ans}`,
+      },
+    ],
+    answerLatex: `y(x) = ${ans}`,
+  };
+}
+
 export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
   // Ch.04 (12-9.pdf P.8 & IMG_3908.jpg core exam drills)
   {
@@ -1129,6 +1407,41 @@ export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
     label: '複數傅立葉級數 cₙ',
     isExamStyle: true,
     generate: genFourierComplexExp,
+  },
+  {
+    id: 'fourier-ft-combo',
+    chapterKey: 'ch5',
+    label: 'F.T. 常見函數組合技',
+    isExamStyle: true,
+    generate: genFourierFtCombo,
+  },
+  {
+    id: 'fourier-ft-time-shift',
+    chapterKey: 'ch5',
+    label: 'F.T. 時移特性',
+    isExamStyle: true,
+    generate: genFourierFtTimeShift,
+  },
+  {
+    id: 'fourier-ft-modulation',
+    chapterKey: 'ch5',
+    label: 'F.T. 調變反轉換配方',
+    isExamStyle: true,
+    generate: genFourierFtModulation,
+  },
+  {
+    id: 'fourier-ft-duality',
+    chapterKey: 'ch5',
+    label: 'F.T. 對偶理論 Duality',
+    isExamStyle: true,
+    generate: genFourierFtDuality,
+  },
+  {
+    id: 'fourier-ft-ode',
+    chapterKey: 'ch5',
+    label: 'F.T. 解二階 ODE（脈衝）',
+    isExamStyle: true,
+    generate: genFourierFtOde,
   },
 ];
 
@@ -1283,6 +1596,7 @@ export function buildOriginalNotePool(chapters: ChapterModule[]): QuizProblem[] 
           ''
         );
         const is129P8 = unit.subtitle.includes('12/9 P.8') || unit.subtitle.includes('12/9 p.8');
+        const isFtOrFi = topic.code === '5.5' || topic.code === '5.6';
         pool.push({
           id: `orig-${unit.id}`,
           templateId: `orig-${unit.id}`,
@@ -1290,7 +1604,7 @@ export function buildOriginalNotePool(chapters: ChapterModule[]): QuizProblem[] 
           chapterLabel: `Ch.${ch.number} ${ch.title}`,
           topicTag: `${topic.code} ${topic.title}`,
           sourceStyle: is129P8 ? '課堂原題 12-9.pdf p.8' : `課堂原題 ${topic.code}`,
-          isExamStyle: is129P8 || key === 'ch4',
+          isExamStyle: is129P8 || key === 'ch4' || isFtOrFi,
           promptText: cleanTitle,
           promptLatex: unit.promptLatex,
           hint: unit.steps[0]
