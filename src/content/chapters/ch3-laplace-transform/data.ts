@@ -50,6 +50,10 @@ export const ch3LaplaceTransform: ChapterModule = {
           id: 'f4-1-def',
           label: 'Laplace 轉換定義與冪次轉換（1, t^n）',
           badge: '11/11 p.1–p.2',
+          examCue: {
+            tag: '老師注意',
+            note: '11/11 01:07 & 01:27：題目若寫「Evaluate $\\mathcal{L}\\{1\\}$ / $\\mathcal{L}\\{t\\}$」是真的要你寫出定義積分與計算過程，只背答案寫上去只給 2 分；若是「Find the solution」求解，直接套公式表即可。',
+          },
           intuition: '把時間函數 $f(t)$ 透過衰減濾鏡 $e^{-st}$ 掃描一遍，翻譯到 $s$ 空間裡，讓原本麻煩的微積分變成加減乘除。',
           frontPrompt: '選取核函數 K(s, t) = e^(-st) 的 Laplace 轉換定義，以及常數 1 與冪次 t^n 的轉換公式為何？',
           frontConditionLatex: '\\mathcal{L}\\{f(t)\\}, \\qquad \\mathcal{L}\\{1\\}, \\qquad \\mathcal{L}\\{t^n\\}',
@@ -203,6 +207,10 @@ export const ch3LaplaceTransform: ChapterModule = {
           id: 'f4-2-deriv',
           label: '一階、二階與 n 階導數之 Laplace 轉換',
           badge: '11/11 p.4',
+          examCue: {
+            tag: '加分提示',
+            note: '11/11 02:40–02:41 & 11/18 00:18：老師連兩週強調「這個 4 格概念圖非常重要！」就算後面代數不會算也別交白卷，把 $t$-space 微分方程 $\\xrightarrow{\\mathcal{L}}$ $s$-space 代數式 $\\to Y(s) \\xrightarrow{\\mathcal{L}^{-1}}$ $t$-space 解的流程畫出來，就能拿部分分數。',
+          },
           intuition: '時域裡「每微分一次」，翻到 $s$ 域就只是「多乘一個 $s$ 再扣掉初始值」，初值條件在轉換瞬間自動打包進去！',
           frontPrompt: '對一階導數 f\'(t)、二階導數 f\'\'(t) 與一般 n 階導數 f^(n)(t) 取 Laplace 轉換的公式為何？',
           frontConditionLatex: "\\mathcal{L}\\{f'(t)\\}, \\qquad \\mathcal{L}\\{f''(t)\\}, \\qquad \\mathcal{L}\\{f^{(n)}(t)\\}",
@@ -501,6 +509,10 @@ export const ch3LaplaceTransform: ChapterModule = {
           id: 'f4-4-shift2',
           label: '第二移位定理（正轉換與反轉換形式）',
           badge: '11/18 p.7–p.8',
+          examCue: {
+            tag: '老師注意',
+            note: '11/18 02:19–02:21：反第二移位還原時，老師特別提醒「很多人這邊會寫錯！」——每個 $t$ 都要換成 $(t-a)$ 並**加括號**（例如 $\\cos\\bigl(3(t-\\frac{\\pi}{2})\\bigr)$），最後也別漏寫開關 $u(t-a)$。',
+          },
           intuition: '把整段波形「延遲 $a$ 秒才開機播放」，翻到 $s$ 域只要幫原轉換多乘一個延遲標籤 $e^{-as}$ 即可。',
           frontPrompt: '已知 L{f(t)} = F(s) 且 a > 0，第二移位定理的正轉換與反轉換公式為何？',
           frontConditionLatex: '\\mathcal{L}\\{f(t-a)\\,u(t-a)\\} = \\;?, \\qquad \\mathcal{L}^{-1}\\{e^{-as}F(s)\\} = \\;?',

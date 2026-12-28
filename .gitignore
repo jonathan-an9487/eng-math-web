@@ -6,6 +6,8 @@ lectures-work/
 .agents/
 .env
 .env.*
+cookies.txt
+*cookies*.txt
 *.log
 .DS_Store
 Thumbs.db
