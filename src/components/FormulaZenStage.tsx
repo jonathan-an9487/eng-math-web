@@ -190,6 +190,11 @@ export const FormulaZenStage: React.FC<FormulaZenStageProps> = ({
         </div>
         <h1 className="mt-1.5 text-[16px] font-medium text-m3-on-surface-variant">
           {current.label}
+          {current.examCue && (
+            <span className="ml-2 inline-block align-middle rounded border border-m3-primary/35 bg-m3-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-medium text-m3-primary">
+              {current.examCue.tag}
+            </span>
+          )}
         </h1>
         {formulas.length > 1 && (
           <div className="mt-3 flex items-center justify-center gap-2" aria-label="切換本單元公式">
@@ -266,6 +271,20 @@ export const FormulaZenStage: React.FC<FormulaZenStageProps> = ({
                 </div>
                 <ZenMemoryContent formula={current} />
               </div>
+
+              {current.examCue && (
+                <div className="py-4">
+                  <div className="mb-1.5 flex items-center gap-2 text-[12px] font-medium tracking-[0.06em] text-m3-primary">
+                    <span>課堂考點</span>
+                    <span className="font-mono text-[11px] opacity-80">
+                      {current.examCue.tag}
+                    </span>
+                  </div>
+                  <p>
+                    <MathText text={current.examCue.note} />
+                  </p>
+                </div>
+              )}
 
               {current.pitfall && (
                 <div className="py-4">

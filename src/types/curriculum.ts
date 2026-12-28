@@ -6,10 +6,18 @@ export type FormulaVisualKind =
   | 'even-odd-symmetry'
   | 'fs-to-fi';
 
+export interface FormulaExamCue {
+  tag: '#背' | '必考提示' | '加分提示' | '老師注意';
+  /** Concise verified quote/summary from lecture recording with date & timestamp */
+  note: string;
+}
+
 export interface MinimalFormula {
   id: string;
   label: string;
   badge?: string;
+  /** Optional professor exam/memorize cue verified from class YouTube recording */
+  examCue?: FormulaExamCue;
   /** One-sentence plain-language intuition explaining what this formula/definition feels like */
   intuition?: string;
   /** Optional minimalist Claude-styled SVG / micro-interactive visual diagram */

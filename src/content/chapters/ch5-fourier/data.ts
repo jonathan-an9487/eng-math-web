@@ -162,6 +162,31 @@ export const ch5Fourier: ChapterModule = {
           ],
           finalLatex: '\\|\\phi_0\\| = \\sqrt{2\\pi},\\quad \\|\\phi_n\\| = \\sqrt{\\pi} \\implies \\left\\{\\frac{1}{\\sqrt{2\\pi}},\\; \\frac{1}{\\sqrt{\\pi}}\\cos x,\\; \\frac{1}{\\sqrt{\\pi}}\\cos 2x,\\; \\dots\\right\\}',
         },
+        {
+          id: 'd5-1-ex-fb-1209-1',
+          title: '課堂習題（FB 20261209 習題 1）：證明完整三角函數集在 [-π, π] 正交',
+          subtitle: '對應 FB 20261209 習題（12/16 貼文補抄，完整涵蓋全部 5 組配對）',
+          kind: 'worked-example',
+          promptLatex: '\\{\\phi_n\\} = \\{1,\\; \\cos x,\\; \\cos 2x,\\; \\dots,\\; \\sin x,\\; \\sin 2x,\\; \\dots\\} \\text{ 在 } [-\\pi, \\pi] \\text{ 正交}',
+          steps: [
+            {
+              title: '1 與 cos nx、1 與 sin mx（n, m ≥ 1）',
+              explanation: '兩者在一完整週期 $[-\\pi, \\pi]$ 上正負面積完全抵消：',
+              latex: '\\begin{aligned} \\int_{-\\pi}^\\pi 1\\cdot\\cos(nx)\\,dx &= \\left.\\frac{\\sin nx}{n}\\right|_{-\\pi}^\\pi = 0 \\\\ \\int_{-\\pi}^\\pi 1\\cdot\\sin(mx)\\,dx &= \\left.-\\frac{\\cos mx}{m}\\right|_{-\\pi}^\\pi = 0 \\end{aligned}',
+            },
+            {
+              title: 'cos nx 與 sin mx（所有正整數 n, m ≥ 1，含 n = m）',
+              explanation: '被積函數「偶 × 奇 ＝ 奇函數」，在對稱區間 $[-\\pi, \\pi]$ 上積分必為 $0$：',
+              latex: '\\int_{-\\pi}^\\pi \\cos(nx)\\sin(mx)\\,dx = 0 \\qquad (\\forall\\, n, m \\ge 1)',
+            },
+            {
+              title: 'cos nx 與 cos mx、sin nx 與 sin mx（n ≠ m）',
+              explanation: '套積化和差，因 $n - m \\neq 0$ 且 $n + m \\neq 0$，代入上下限 $\\pm\\pi$ 後 $\\sin$ 項全部為 $0$：',
+              latex: '\\begin{aligned} \\int_{-\\pi}^\\pi \\cos(nx)\\cos(mx)\\,dx &= \\frac{1}{2}\\int_{-\\pi}^\\pi [\\cos(n-m)x + \\cos(n+m)x]\\,dx = 0 \\\\ \\int_{-\\pi}^\\pi \\sin(nx)\\sin(mx)\\,dx &= \\frac{1}{2}\\int_{-\\pi}^\\pi [\\cos(n-m)x - \\cos(n+m)x]\\,dx = 0 \\end{aligned}',
+            },
+          ],
+          finalLatex: '\\text{任兩不同函數在 } [-\\pi, \\pi] \\text{ 內積皆為 } 0 \\implies \\text{為正交集合}',
+        },
       ],
     },
     {
@@ -349,6 +374,26 @@ export const ch5Fourier: ChapterModule = {
           ],
           finalLatex: 'f(x) = \\frac{4}{\\pi}\\sum_{n=1}^\\infty \\frac{(-1)^{n+1}}{n}\\sin\\!\\left(\\frac{n\\pi}{2}x\\right)',
         },
+        {
+          id: 'd5-3-ex-fb-1209-2',
+          title: '課堂習題（FB 20261209 習題 2）：奇方波之傅立葉正弦級數',
+          subtitle: '對應 FB 20261209 習題（12/16 貼文補抄）',
+          kind: 'worked-example',
+          promptLatex: 'f(x) = \\begin{cases} -1, & -\\pi < x < 0 \\\\ 1, & 0 < x < \\pi \\end{cases} \\quad (\\text{正弦展開})',
+          steps: [
+            {
+              title: '判斷奇函數直接免算 a₀ 與 a_n',
+              explanation: '$f(-x) = -f(x)$ 為奇函數，半週期 $p = \\pi$，故 $a_0 = 0,\\; a_n = 0$，僅需算 $b_n$：',
+              latex: 'b_n = \\frac{2}{\\pi}\\int_0^\\pi 1\\cdot\\sin(nx)\\,dx = \\frac{2}{n\\pi}\\left[-\\cos(nx)\\right]_0^\\pi = \\frac{2}{n\\pi}\\big(1 - (-1)^n\\big)',
+            },
+            {
+              title: '區分奇偶 n 並寫出正弦展開式',
+              explanation: '$n$ 為偶數時 $b_n = 0$、$n$ 為奇數時 $b_n = \\frac{4}{n\\pi}$：',
+              latex: 'f(x) = \\sum_{n=1}^\\infty \\frac{2\\bigl(1 - (-1)^n\\bigr)}{n\\pi}\\sin(nx) = \\frac{4}{\\pi}\\sum_{k=0}^\\infty \\frac{\\sin\\bigl((2k+1)x\\bigr)}{2k+1}',
+            },
+          ],
+          finalLatex: 'f(x) = \\sum_{n=1}^\\infty \\frac{2(1 - (-1)^n)}{n\\pi}\\sin(nx) = \\frac{4}{\\pi}\\sum_{k=0}^\\infty \\frac{\\sin((2k+1)x)}{2k+1}',
+        },
       ],
     },
     {
@@ -462,6 +507,10 @@ export const ch5Fourier: ChapterModule = {
           id: 'f5-5-fi',
           label: '傅立葉積分展開式與頻譜係數 A(α), B(α)',
           badge: '12/9 p.6',
+          examCue: {
+            tag: '必考提示',
+            note: '12/16 00:17 & 00:32：微積分課無法直接證出的 $\\int_0^\\infty \\frac{\\sin\\alpha}{\\alpha}\\,d\\alpha = \\frac{\\pi}{2}$，考試會直接考你任選一個好算的函數（如對稱方波）配 F.I. 推出來，不一定要跟課本同一題！',
+          },
           intuition: '當函數「不再重複（週期拉到無限大 $p\\to\\infty$）」時，原本一根根分開的離散頻率越擠越密，最後融合成一條連續的頻譜積分！',
           visualKind: 'fs-to-fi',
           frontPrompt: '處理 (-∞, ∞) 非週期函數的傅立葉積分（Fourier Integral）主公式，以及 A(α)、B(α) 的積分定義為何？',
@@ -643,6 +692,10 @@ export const ch5Fourier: ChapterModule = {
           id: 'f5-6-def',
           label: '傅立葉轉換對（CS e^(-iωx) 慣例與導數性質）',
           badge: '12/16 & 12/23',
+          examCue: {
+            tag: '老師注意',
+            note: '12/16 02:14 & 12/23 00:00：傅立葉轉換有不同正負號慣例（CS 特性與解 ODE 用 $e^{-i\\omega x}$；12/23 熱傳導 PDE 用 $e^{i\\alpha x}$），作答起手務必寫清楚採用哪一種慣例！',
+          },
           intuition: '就是把「複數形式 F.I.」拆成兩半：先算頻譜 $F(\\omega)$（正轉換），再積回來還原波形 $f(x)$（反轉換）。',
           frontPrompt: '請寫出 CS 慣例（e^(-iωx)）的 Fourier Transform 正轉換、反轉換公式，以及解 ODE / PDE 常用的導數轉換性質。',
           frontConditionLatex: 'F(\\omega) = \\mathcal{F}\\{f(x)\\}, \\qquad f(x) = \\mathcal{F}^{-1}\\{F(\\omega)\\}, \\qquad \\mathcal{F}\\{f^{(n)}(x)\\}',
@@ -654,6 +707,10 @@ export const ch5Fourier: ChapterModule = {
           id: 'f5-6-cs-table',
           label: 'CS 常見四大函數之傅立葉轉換（e^(-iωx) 慣例）',
           badge: '12/16 ★ CS 必背',
+          examCue: {
+            tag: '#背',
+            note: '12/16 02:16–02:19 & 02:37：老師明確說「照老師背、考試沒時間全部重算」，並用方框標出矩形脈衝 $k[H(x+a)-H(x-a)] \\to \\frac{2k\\sin(\\omega a)}{\\omega}$ 一定要記熟；且特別叮嚀（02:14）「最後答案分母不可以有 $i$」，單邊指數記得有理化成 $\\frac{a-i\\omega}{a^2+\\omega^2}$！',
+          },
           intuition: '這四條就是 F.T. 版的「九九乘法表」——看到單邊衰減、雙邊尖峰、方波或瞬間脈衝，直接套答案不再從頭積分！',
           frontPrompt: '請寫出 CS 慣例（e^(-iωx)）下最常見的 4 組傅立葉轉換公式（a > 0）。',
           frontConditionLatex: 'e^{-ax}H(x), \\quad e^{-a|x|}, \\quad k[H(x+a)-H(x-a)], \\quad \\delta(x)',
@@ -692,6 +749,10 @@ export const ch5Fourier: ChapterModule = {
           id: 'f5-6-modulation',
           label: '基本特性 (3)：頻率軸移位／調變特性（Modulation）',
           badge: '12/23 特性 3',
+          examCue: {
+            tag: '老師注意',
+            note: '12/23 01:00：代公式時務必「把平移後的 $(\\omega - \\omega_0)$ 括號刮起來」，例如乘 $e^{-i5x}$ 要寫成 $(\\omega + 5)^2$，避免平方展開與符號出錯。',
+          },
           intuition: '時域乘上複指數 $e^{i\\omega_0 x}$，就像廣播電台調頻一樣，把整個頻譜 $F(\\omega)$ 往右搬移到 $\\omega - \\omega_0$。',
           frontPrompt: '若 f(x) 的傅立葉轉換為 F(ω)，則 e^(iω₀x) f(x) 的轉換結果為何？',
           frontConditionLatex: 'e^{i\\omega_0 x} f(x) \\xrightarrow{\\mathcal{F}} \\;?',
@@ -705,6 +766,10 @@ export const ch5Fourier: ChapterModule = {
           id: 'f5-6-duality',
           label: '基本特性 (4)：對稱性／對偶理論（Duality Theorem）',
           badge: '12/23 特性 4',
+          examCue: {
+            tag: '老師注意',
+            note: '12/23 01:14–01:16：老師強調對偶性專門處理「原本不在表上（如 $\\frac{1}{2+ix}$、$\\frac{6}{9+x^2}$）」的函數——看懂反向配對就能直接寫出 $2\\pi f(-\\omega)$！',
+          },
           intuition: '正轉換與反轉換長得幾乎一模一樣，只是差一個 $\\frac{1}{2\\pi}$ 跟負號——把原本的結果 $F$ 當題目丟進去，答案就會繞回 $2\\pi f(-\\omega)$！',
           frontPrompt: '若 f(x) → F(ω)，請寫出傅立葉轉換的對稱性／對偶理論（Duality Theorem）公式。',
           frontConditionLatex: 'f(x) \\xrightarrow{\\mathcal{F}} F(\\omega) \\implies F(x) \\xrightarrow{\\mathcal{F}} \\;?',
@@ -875,6 +940,27 @@ export const ch5Fourier: ChapterModule = {
             },
           ],
           finalLatex: '\\text{(1) } 2\\pi e^{2\\omega}H(-\\omega), \\qquad \\text{(2) } 2\\pi e^{-3|\\omega|}',
+        },
+        {
+          id: 'd5-6-ex-fb-1216-3',
+          title: '課堂習題（FB 20261216 習題 3）：單邊指數函數之 F.T.（PDE e^(iαx) 慣例）',
+          subtitle: '對應 FB 20261216 習題 3 板書（12/16 上午 10:59）',
+          kind: 'worked-example',
+          promptLatex: 'f(x) = \\begin{cases} e^{-ax}, & x > 0 \\\\ 0, & x < 0 \\end{cases} \\quad (a > 0), \\qquad \\text{求 } \\mathcal{F}\\{f(x)\\}',
+          steps: [
+            {
+              title: '先宣告採用之慣例（此題採 PDE e^(iαx) 慣例）',
+              explanation: '寫出定義 $\\mathcal{F}\\{f(x)\\} = \\int_{-\\infty}^{\\infty} f(x)e^{i\\alpha x}\\,dx$，僅 $[0, \\infty)$ 非零：',
+              latex: '\\int_0^\\infty e^{-ax}e^{i\\alpha x}\\,dx = \\int_0^\\infty e^{(i\\alpha - a)x}\\,dx = \\left.\\frac{e^{(i\\alpha - a)x}}{i\\alpha - a}\\right|_0^\\infty = 0 - \\frac{1}{i\\alpha - a} = \\frac{1}{a - i\\alpha}',
+            },
+            {
+              title: '分母有理化消去虛數 i（老師 12/16 特別叮嚀！）',
+              explanation: '分子分母同乘共軛複數 $(a + i\\alpha)$，得實數分母：',
+              latex: '\\frac{1}{a - i\\alpha} \\cdot \\frac{a + i\\alpha}{a + i\\alpha} = \\frac{a + i\\alpha}{a^2 + \\alpha^2}',
+              tip: '若改採 CS $e^{-i\\omega x}$ 慣例，結果對稱變為 $\\frac{1}{a + i\\omega} = \\frac{a - i\\omega}{a^2 + \\omega^2}$，因此考場起手務必寫明慣例！',
+            },
+          ],
+          finalLatex: '\\mathcal{F}\\{f(x)\\} = \\frac{a + i\\alpha}{a^2 + \\alpha^2} \\quad (e^{i\\alpha x}\\text{ 慣例})',
         },
       ],
     },

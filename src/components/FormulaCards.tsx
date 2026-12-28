@@ -29,6 +29,7 @@ function buildExpandLabel(item: MinimalFormula, isConcept: boolean): string {
   const parts: string[] = [];
   if (item.intuition) parts.push('直覺');
   parts.push(isConcept ? '重點' : '記憶');
+  if (item.examCue) parts.push('考點');
   if (item.pitfall) parts.push('防呆');
   if (item.exampleLatex) parts.push('範例');
   return `展開${parts.join(' · ')}`;
@@ -71,6 +72,11 @@ const SpotlightFormulaRow: React.FC<SpotlightFormulaRowProps> = ({
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="text-[13.5px] font-medium text-m3-on-surface-variant">
           {item.label}
+          {item.examCue && (
+            <span className="ml-2 inline-block align-middle rounded border border-m3-primary/35 bg-m3-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-medium text-m3-primary">
+              {item.examCue.tag}
+            </span>
+          )}
         </h3>
         {citation && (
           <span className="shrink-0 font-mono text-[12px] text-m3-muted">
@@ -135,6 +141,20 @@ const SpotlightFormulaRow: React.FC<SpotlightFormulaRowProps> = ({
               <ZenMemoryContent formula={item} />
             </div>
 
+            {item.examCue && (
+              <div className="py-3.5">
+                <div className="mb-1 flex items-center gap-2 text-[11.5px] font-medium tracking-[0.06em] text-m3-primary">
+                  <span>課堂考點</span>
+                  <span className="font-mono text-[11px] opacity-80">
+                    {item.examCue.tag}
+                  </span>
+                </div>
+                <p>
+                  <MathText text={item.examCue.note} />
+                </p>
+              </div>
+            )}
+
             {item.pitfall && (
               <div className="py-3.5">
                 <div className="mb-1 text-[11.5px] font-medium tracking-[0.06em] text-m3-muted">
@@ -190,15 +210,36 @@ export const ChapterFormulaSpotlight: React.FC<ChapterFormulaSpotlightProps> = (
     formulaId: string;
   } | null>(null);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [onlyExamCues, setOnlyExamCues] = useState(false);
 
   React.useEffect(() => {
     setFocusedKey(null);
     setExpandedIds({});
+    setOnlyExamCues(false);
   }, [chapter.id]);
 
-  const allFormulaIds = React.useMemo(
-    () => topics.flatMap((t) => t.minimalFormulas.map((f) => f.id)),
+  const examCueCount = React.useMemo(
+    () =>
+      topics.reduce(
+        (sum, t) => sum + t.minimalFormulas.filter((f) => Boolean(f.examCue)).length,
+        0
+      ),
     [topics]
+  );
+
+  const visibleTopics = React.useMemo(() => {
+    if (!onlyExamCues) return topics;
+    return topics
+      .map((t) => ({
+        ...t,
+        minimalFormulas: t.minimalFormulas.filter((f) => Boolean(f.examCue)),
+      }))
+      .filter((t) => t.minimalFormulas.length > 0);
+  }, [topics, onlyExamCues]);
+
+  const allFormulaIds = React.useMemo(
+    () => visibleTopics.flatMap((t) => t.minimalFormulas.map((f) => f.id)),
+    [visibleTopics]
   );
 
   const allExpanded =
@@ -225,20 +266,35 @@ export const ChapterFormulaSpotlight: React.FC<ChapterFormulaSpotlightProps> = (
         <p className="text-[13px] text-m3-muted">
           滑鼠移至任意公式即啟動聚光燈；說明預設收合，點一下公式或下方連結展開。
         </p>
-        {allFormulaIds.length > 0 && (
-          <button
-            type="button"
-            onClick={toggleAll}
-            className="shrink-0 text-xs text-m3-muted transition hover:text-m3-on-surface"
-          >
-            {allExpanded ? '全部收合' : '全部展開'}
-          </button>
-        )}
+        <div className="flex shrink-0 items-baseline gap-4">
+          {examCueCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setOnlyExamCues((v) => !v)}
+              className={`shrink-0 text-xs transition ${
+                onlyExamCues
+                  ? 'font-medium text-m3-primary underline underline-offset-4'
+                  : 'text-m3-muted hover:text-m3-on-surface'
+              }`}
+            >
+              {onlyExamCues ? '顯示全部' : `只看 #背／考點 (${examCueCount})`}
+            </button>
+          )}
+          {allFormulaIds.length > 0 && (
+            <button
+              type="button"
+              onClick={toggleAll}
+              className="shrink-0 text-xs text-m3-muted transition hover:text-m3-on-surface"
+            >
+              {allExpanded ? '全部收合' : '全部展開'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Unified hover spotlight container across all chapter topics */}
       <div onMouseLeave={() => setFocusedKey(null)} className="mt-6 space-y-10">
-        {topics.map((topic) => {
+        {visibleTopics.map((topic) => {
           const isTopicDimmed =
             focusedKey !== null && focusedKey.topicId !== topic.id;
 

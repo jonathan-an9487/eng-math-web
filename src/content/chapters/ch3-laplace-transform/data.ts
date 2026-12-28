@@ -158,6 +158,31 @@ export const ch3LaplaceTransform: ChapterModule = {
           ],
           finalLatex: '(1)\\;\\frac{2}{s-6}-\\frac{30}{s^2+4}, \\quad (2)\\;\\frac{10}{s+3}-\\frac{5}{s^2}+\\frac{8}{s}, \\quad (3)\\;\\frac{2}{s}e^{-3s}',
         },
+        {
+          id: 'd4-1-ex-fb-1111',
+          title: '課堂習題（FB 20261111 習題）：基本 Laplace 轉換四連發',
+          subtitle: '對應 FB 20261111 習題板書（11/11，t ≥ 0）',
+          kind: 'worked-example',
+          promptLatex: '\\text{a) } e^{-2t-5} \\qquad \\text{b) } t^6 \\qquad \\text{c) } \\cos 4t + \\sin 2t \\qquad \\text{d) } 7t + 5',
+          steps: [
+            {
+              title: 'a) 先把常數指數 e^(-5) 提出來再查表',
+              explanation: '利用指數律 $e^{-2t-5} = e^{-5}e^{-2t}$ 搭配線性性質：',
+              latex: '\\mathcal{L}\\{e^{-2t-5}\\} = e^{-5}\\mathcal{L}\\{e^{-2t}\\} = \\frac{e^{-5}}{s + 2} \\quad (s > -2)',
+            },
+            {
+              title: 'b) 冪次轉換 n = 6（記得 6! = 720）',
+              explanation: '套 $\\mathcal{L}\\{t^n\\} = \\frac{n!}{s^{n+1}}$：',
+              latex: '\\mathcal{L}\\{t^6\\} = \\frac{6!}{s^{6+1}} = \\frac{720}{s^7} \\quad (s > 0)',
+            },
+            {
+              title: 'c) & d) 線性拆分直接套三角與多項式基本表',
+              explanation: '留意 $\\cos$ 分子是 $s$、$\\sin$ 分子是 $k$：',
+              latex: '\\begin{aligned} \\mathcal{L}\\{\\cos 4t + \\sin 2t\\} &= \\frac{s}{s^2 + 16} + \\frac{2}{s^2 + 4} \\\\ \\mathcal{L}\\{7t + 5\\} &= \\frac{7}{s^2} + \\frac{5}{s} \\end{aligned}',
+            },
+          ],
+          finalLatex: '\\text{a) }\\frac{e^{-5}}{s+2}, \\quad \\text{b) }\\frac{720}{s^7}, \\quad \\text{c) }\\frac{s}{s^2+16}+\\frac{2}{s^2+4}, \\quad \\text{d) }\\frac{7}{s^2}+\\frac{5}{s}',
+        },
       ],
     },
     {
@@ -274,7 +299,7 @@ export const ch3LaplaceTransform: ChapterModule = {
         {
           id: 'd4-2-ex-p8-ivp',
           title: '課堂練習（12-9 P.8 題 4 ＆ 題 5）：一階與二階 IVP 速練',
-          subtitle: '對應筆記 12-9.pdf P.8 下半部兩題 IVP 練習',
+          subtitle: '對應筆記 12-9.pdf P.8 下半部 ＆ FB 20261118 習題2（題 4–5）',
           kind: 'worked-example',
           promptLatex: "(4)\\; y' + 6y = e^{4t},\\; y(0) = 2 \\qquad\\qquad (5)\\; y'' + 5y' + 4y = 0,\\; y(0) = 1,\\; y'(0) = 0",
           steps: [
@@ -296,6 +321,36 @@ export const ch3LaplaceTransform: ChapterModule = {
             },
           ],
           finalLatex: '(4)\\; y(t) = \\frac{1}{10}e^{4t} + \\frac{19}{10}e^{-6t}, \\qquad (5)\\; y(t) = \\frac{4}{3}e^{-t} - \\frac{1}{3}e^{-4t}',
+        },
+        {
+          id: 'd4-2-ex-fb-1118-1',
+          title: '課堂習題（FB 20261118 習題1）：反轉換與二階 IVP 四題組',
+          subtitle: '對應 FB 20261118 習題1 板書（11/18，含遮蓋法與部分分式）',
+          kind: 'worked-example',
+          promptLatex: '\\begin{gathered} \\text{1a) } \\mathcal{L}^{-1}\\!\\left\\{\\frac{1}{s^2}-\\frac{48}{s^5}\\right\\} \\qquad \\text{1b) } \\mathcal{L}^{-1}\\!\\left\\{\\frac{s}{(s-2)(s-3)(s-6)}\\right\\} \\\\[6pt] \\text{2a) } y\'\' - \\frac{1}{4}y = 0,\\; y(0)=12,\\; y\'(0)=0 \\qquad \\text{2b) } y\'\' - 3y\' + 2y = 4t - 8,\\; y(0)=2,\\; y\'(0)=7 \\end{gathered}',
+          steps: [
+            {
+              title: '1a) 配齊階乘常數 4! = 24',
+              explanation: '第一項 $\\mathcal{L}^{-1}\\{1/s^2\\} = t$（**不是 $t^2$**！）；第二項 $\\frac{48}{s^5} = 2\\cdot\\frac{4!}{s^5}$：',
+              latex: '\\mathcal{L}^{-1}\\!\\left\\{\\frac{1}{s^2} - \\frac{48}{s^5}\\right\\} = t - 2t^4',
+            },
+            {
+              title: '1b) 遮蓋法拆三個單實根部分分式',
+              explanation: '分別代 $s = 2, 3, 6$ 得 $A = \\frac{2}{(-1)(-4)} = \\frac{1}{2}$、$B = \\frac{3}{(1)(-3)} = -1$、$C = \\frac{6}{(4)(3)} = \\frac{1}{2}$：',
+              latex: '\\mathcal{L}^{-1}\\!\\left\\{\\frac{1/2}{s-2} - \\frac{1}{s-3} + \\frac{1/2}{s-6}\\right\\} = \\frac{1}{2}e^{2t} - e^{3t} + \\frac{1}{2}e^{6t}',
+            },
+            {
+              title: '2a) 兩側取 L.T. 解出 Y(s)（可寫成雙曲餘弦或指數）',
+              explanation: '代入初值 $y(0)=12,\\; y\'(0)=0$ 得 $(s^2 - \\frac{1}{4})Y(s) = 12s$：',
+              latex: 'Y(s) = \\frac{12s}{(s-1/2)(s+1/2)} = \\frac{6}{s-1/2} + \\frac{6}{s+1/2} \\implies y(t) = 6e^{t/2} + 6e^{-t/2}',
+            },
+            {
+              title: '2b) 通分整理分子並以部分分式展開',
+              explanation: '代入初值得 $(s^2-3s+2)Y(s) = 2s + 1 + \\frac{4}{s^2} - \\frac{8}{s}$，通分得 $Y(s) = \\frac{2s^3+s^2-8s+4}{s^2(s-1)(s-2)}$；遮蓋法求得 $B = 2,\\; C = 1,\\; D = 2$，對比 $s^3$ 係數得 $A = -1$：',
+              latex: 'Y(s) = -\\frac{1}{s} + \\frac{2}{s^2} + \\frac{1}{s-1} + \\frac{2}{s-2} \\implies y(t) = -1 + 2t + e^t + 2e^{2t}',
+            },
+          ],
+          finalLatex: '\\text{1a) } t-2t^4, \\quad \\text{1b) } \\frac{1}{2}e^{2t}-e^{3t}+\\frac{1}{2}e^{6t}, \\quad \\text{2a) } 6e^{t/2}+6e^{-t/2}, \\quad \\text{2b) } -1+2t+e^t+2e^{2t}',
         },
       ],
     },
@@ -391,7 +446,7 @@ export const ch3LaplaceTransform: ChapterModule = {
         {
           id: 'd4-3-ex-p8-shift',
           title: '課堂練習（12-9 P.8 題 1 ＆ 題 3）：第一移位正反轉換易錯雙題',
-          subtitle: '對應筆記 12-9.pdf P.8：指數負號移位方向與配方法分子符號檢查',
+          subtitle: '對應筆記 12-9.pdf P.8 ＆ FB 20261118 習題2（題 1、題 3）',
           kind: 'worked-example',
           promptLatex: "(1)\\; \\mathcal{L}\\{t^4 e^{-3t}\\} \\qquad\\qquad (3)\\; \\mathcal{L}^{-1}\\!\\left\\{\\frac{s}{s^2 + 4s + 5}\\right\\}",
           steps: [
@@ -611,7 +666,7 @@ export const ch3LaplaceTransform: ChapterModule = {
         {
           id: 'd4-5-ex-p8-tsin',
           title: '課堂練習（12-9 P.8 題 2）：轉換的導數求 L{t sin 4t}',
-          subtitle: '對應筆記 12-9.pdf P.8 右上角：別漏掉 -d/ds 最外層負號！',
+          subtitle: '對應筆記 12-9.pdf P.8 右上角 ＆ FB 20261118 習題2（題 2）',
           kind: 'worked-example',
           promptLatex: '\\mathcal{L}\\{t\\sin 4t\\}',
           steps: [
@@ -628,6 +683,26 @@ export const ch3LaplaceTransform: ChapterModule = {
             },
           ],
           finalLatex: '\\mathcal{L}\\{t\\sin 4t\\} = \\frac{8s}{(s^2 + 16)^2}',
+        },
+        {
+          id: 'd4-5-ex-fb-1125-3',
+          title: '課堂習題（FB 20261125 習題1 題 3）：反轉換 L⁻¹{ 18s / (s²+36)² }',
+          subtitle: '對應 FB 20261125 習題1 板書（11/25）',
+          kind: 'worked-example',
+          promptLatex: '\\mathcal{L}^{-1}\\!\\left\\{\\frac{18s}{(s^2 + 36)^2}\\right\\}',
+          steps: [
+            {
+              title: '先套乘 t 導數公式求基準式 L{t sin 6t}',
+              explanation: '以 $k = 6$ 代入 $\\mathcal{L}\\{t\\sin kt\\} = -\\frac{d}{ds}\\left(\\frac{k}{s^2+k^2}\\right) = \\frac{2ks}{(s^2+k^2)^2}$：',
+              latex: '\\mathcal{L}\\{t\\sin 6t\\} = -\\frac{d}{ds}\\!\\left(\\frac{6}{s^2 + 36}\\right) = \\frac{12s}{(s^2 + 36)^2}',
+            },
+            {
+              title: '比對分子係數 18 = (3/2) × 12 寫出反轉換',
+              explanation: '提出倍率 $\\frac{3}{2}$ 即可直接讀出答案：',
+              latex: '\\frac{18s}{(s^2 + 36)^2} = \\frac{3}{2}\\cdot\\frac{12s}{(s^2 + 36)^2} \\xrightarrow{\\mathcal{L}^{-1}} \\frac{3}{2}t\\sin 6t',
+            },
+          ],
+          finalLatex: '\\frac{3}{2}t\\sin 6t',
         },
       ],
     },
@@ -746,6 +821,26 @@ export const ch3LaplaceTransform: ChapterModule = {
             },
           ],
           finalLatex: '1-\\cos t \\;\\longrightarrow\\; t-\\sin t \\;\\longrightarrow\\; \\frac{1}{2}t^2 - 1 + \\cos t',
+        },
+        {
+          id: 'd4-6-ex-fb-1125-conv',
+          title: '課堂習題（FB 20261125 習題1 題 1–2）：摺積直接積分雙題',
+          subtitle: '對應 FB 20261125 習題1 板書（11/25）',
+          kind: 'worked-example',
+          promptLatex: '\\text{(1) } f(t)=\\cos\\omega t,\\; g(t)=1 \\qquad\\qquad \\text{(2) } f(t)=t,\\; g(t)=e^{-t} \\quad (\\text{求 } f*g)',
+          steps: [
+            {
+              title: '(1) 定義積分求 (cos ωt) * 1',
+              explanation: '將 $g(t-\\tau) = 1$ 代入摺積定義（假設 $\\omega \\neq 0$）：',
+              latex: '(\\cos\\omega t) * 1 = \\int_0^t \\cos(\\omega\\tau)\\cdot 1\\,d\\tau = \\left.\\frac{\\sin(\\omega\\tau)}{\\omega}\\right|_0^t = \\frac{\\sin\\omega t}{\\omega}',
+            },
+            {
+              title: '(2) 提出與 τ 無關的 e^(-t) 再做一次分部積分',
+              explanation: '因 $(f*g)(t) = \\int_0^t \\tau e^{-(t-\\tau)}\\,d\\tau$，把 $e^{-t}$ 提到積分外：',
+              latex: 'e^{-t}\\int_0^t \\tau e^\\tau\\,d\\tau = e^{-t}\\left[(\\tau - 1)e^\\tau\\right]_0^t = e^{-t}\\left[(t-1)e^t + 1\\right] = t - 1 + e^{-t}',
+            },
+          ],
+          finalLatex: '\\text{(1) } \\frac{\\sin\\omega t}{\\omega}\\;(\\omega\\neq 0), \\qquad \\text{(2) } t - 1 + e^{-t}',
         },
       ],
     },
