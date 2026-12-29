@@ -689,8 +689,29 @@ export const RandomQuizView: React.FC<RandomQuizViewProps> = ({
         <OnThisPageToc
           heading={problems.length > 1 ? `本卷題目 (${problems.length})` : '目前題目'}
           items={tocItems}
+          footer={
+            <button
+              type="button"
+              onClick={onOpenCheatSheet}
+              className="m3-btn-outlined inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition"
+            >
+              <BookMarked className="h-3.5 w-3.5 text-m3-primary" />
+              <span>公式速查</span>
+            </button>
+          }
         />
       </div>
+
+      {/* Mobile / narrow-screen floating formula cheat-sheet shortcut */}
+      <button
+        type="button"
+        onClick={onOpenCheatSheet}
+        aria-label="開啟公式速查"
+        className="m3-btn-outlined fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 rounded-full bg-m3-surface/95 px-3.5 py-2 text-xs font-medium shadow-md backdrop-blur-md xl:hidden"
+      >
+        <BookMarked className="h-3.5 w-3.5 text-m3-primary" />
+        <span>公式速查</span>
+      </button>
     </div>
   );
 };

@@ -8,9 +8,14 @@ export interface TocItem {
 interface OnThisPageTocProps {
   heading: string;
   items: TocItem[];
+  footer?: React.ReactNode;
 }
 
-export const OnThisPageToc: React.FC<OnThisPageTocProps> = ({ heading, items }) => {
+export const OnThisPageToc: React.FC<OnThisPageTocProps> = ({
+  heading,
+  items,
+  footer,
+}) => {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? '');
 
   useEffect(() => {
@@ -83,6 +88,12 @@ export const OnThisPageToc: React.FC<OnThisPageTocProps> = ({ heading, items }) 
           );
         })}
       </ul>
+
+      {footer && (
+        <div className="mt-4 border-t border-m3-outline-variant/60 pt-4">
+          {footer}
+        </div>
+      )}
     </aside>
   );
 };
