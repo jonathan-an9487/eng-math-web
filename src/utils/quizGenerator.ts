@@ -40,6 +40,7 @@ export interface QuizTemplateMeta {
   chapterKey: QuizChapterKey;
   label: string;
   isExamStyle?: boolean;
+  isFbHomework?: boolean;
   generate: () => QuizProblem;
 }
 
@@ -1295,6 +1296,472 @@ function genFourierFtOde(): QuizProblem {
   };
 }
 
+/* ============================================================================
+ * DEDICATED POST-MIDTERM FB HOMEWORK ("習題") PROCEDURAL GENERATORS
+ * Strictly excludes all "課堂練習" posts — covers all 9 FB 習題 (11/11–12/23)
+ * ========================================================================== */
+
+function formatUnitStepArg(shift: number): string {
+  if (shift === 0) return 'x';
+  return shift > 0 ? `x - ${shift}` : `x + ${Math.abs(shift)}`;
+}
+
+function genFb1111BasicLt(): QuizProblem {
+  const variant = pick(['exp', 'poly', 'trig', 'linear'] as const);
+
+  if (variant === 'exp') {
+    const a = pick([-5, -4, -3, -2, -1, 1, 2, 3, 4]);
+    const b = pick([-7, -6, -5, -4, -3, -2, 2, 3, 4, 5]);
+    const bStr = b > 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+    const aTerm = a === 1 ? 't' : a === -1 ? '-t' : `${a}t`;
+    const denom = shiftedVar('s', a);
+    const ans = `\\frac{e^{${b}}}{${denom}} \\quad (s > ${a})`;
+
+    return {
+      id: nextUid('fb1111-exp'),
+      templateId: 'fb-1111-basic-lt',
+      chapterKey: 'ch4',
+      chapterLabel: 'Ch.04 Laplace 轉換',
+      topicTag: '4.1 基本 Laplace 轉換',
+      sourceStyle: '仿 FB 20261111 習題',
+      isExamStyle: true,
+      promptText: '求下列函數（$t \\ge 0$）之 Laplace 轉換：',
+      promptLatex: `\\mathcal{L}\\left\\{e^{${aTerm} ${bStr}}\\right\\}`,
+      hint: `先把常數因子 $e^{${b}}$ 提到轉換外，再套 $\\mathcal{L}\\{e^{at}\\} = \\frac{1}{s-a}$！`,
+      steps: [
+        {
+          title: '利用指數律拆出常數倍',
+          explanation: `將 $e^{${aTerm} ${bStr}}$ 拆成 $e^{${b}} \\cdot e^{${aTerm}}$：`,
+          latex: `\\mathcal{L}\\left\\{e^{${aTerm} ${bStr}}\\right\\} = e^{${b}}\\mathcal{L}\\left\\{e^{${aTerm}}\\right\\}`,
+        },
+        {
+          title: '套用指數基本轉換表',
+          explanation: `由 $\\mathcal{L}\\{e^{at}\\} = \\frac{1}{s-a}$ ($s > a$)：`,
+          latex: ans,
+        },
+      ],
+      answerLatex: ans,
+    };
+  }
+
+  if (variant === 'poly') {
+    const c = pick([1, 2, 3, 4]);
+    const n = pick([3, 4, 5, 6]);
+    const num = c * factorial(n);
+    const fStr = c === 1 ? `t^{${n}}` : `${c}t^{${n}}`;
+    const ans = `\\frac{${num}}{s^{${n + 1}}} \\quad (s > 0)`;
+
+    return {
+      id: nextUid('fb1111-poly'),
+      templateId: 'fb-1111-basic-lt',
+      chapterKey: 'ch4',
+      chapterLabel: 'Ch.04 Laplace 轉換',
+      topicTag: '4.1 基本 Laplace 轉換',
+      sourceStyle: '仿 FB 20261111 習題',
+      isExamStyle: true,
+      promptText: '求下列函數（$t \\ge 0$）之 Laplace 轉換：',
+      promptLatex: `\\mathcal{L}\\left\\{${fStr}\\right\\}`,
+      hint: `直接套用冪次公式 $\\mathcal{L}\\{t^n\\} = \\frac{n!}{s^{n+1}}$（注意 $${n}! = ${factorial(n)}$）。`,
+      steps: [
+        {
+          title: `代入 n = ${n} 套用冪次轉換式`,
+          explanation: `別忘了分母次方是 $n + 1 = ${n + 1}$：`,
+          latex: `${c === 1 ? '' : `${c}\\cdot`}\\frac{${n}!}{s^{${n + 1}}} = ${ans}`,
+        },
+      ],
+      answerLatex: ans,
+    };
+  }
+
+  if (variant === 'trig') {
+    const c1 = pick([1, 2, 3, 4]);
+    const c2 = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
+    const [k1, k2] = pickDistinct([2, 3, 4, 5, 6], 2);
+    const expr = formatLinearCombination([
+      { coef: c1, body: trigTerm('cos', k1) },
+      { coef: c2, body: trigTerm('sin', k2) },
+    ]);
+    const num1 = c1 === 1 ? 's' : `${c1}s`;
+    const num2 = Math.abs(c2) * k2;
+    const sign2 = c2 > 0 ? '+' : '-';
+    const ans = `\\frac{${num1}}{s^2 + ${k1 * k1}} ${sign2} \\frac{${num2}}{s^2 + ${k2 * k2}}`;
+
+    return {
+      id: nextUid('fb1111-trig'),
+      templateId: 'fb-1111-basic-lt',
+      chapterKey: 'ch4',
+      chapterLabel: 'Ch.04 Laplace 轉換',
+      topicTag: '4.1 基本 Laplace 轉換',
+      sourceStyle: '仿 FB 20261111 習題',
+      isExamStyle: true,
+      promptText: '求下列函數（$t \\ge 0$）之 Laplace 轉換：',
+      promptLatex: `\\mathcal{L}\\left\\{${expr}\\right\\}`,
+      hint: '記口訣：$\\cos$ 分子是 $s$、$\\sin$ 分子是 $k$，分母皆為 $s^2 + k^2$。',
+      steps: [
+        {
+          title: '線性拆分各自套三角基本表',
+          explanation: `注意係數提出後分別乘上 $\\frac{s}{s^2+${k1 * k1}}$ 與 $\\frac{${k2}}{s^2+${k2 * k2}}$：`,
+          latex: ans,
+        },
+      ],
+      answerLatex: ans,
+    };
+  }
+
+  const a = pick([-9, -7, -5, -3, 3, 4, 5, 6, 7, 8, 9]);
+  const b = pick([-12, -8, -5, -3, 2, 3, 5, 6, 9, 11]);
+  const expr = formatLinearCombination([
+    { coef: a, body: 't' },
+    { coef: b, body: '' },
+  ]);
+  const signB = b > 0 ? '+' : '-';
+  const ans = `\\frac{${a}}{s^2} ${signB} \\frac{${Math.abs(b)}}{s}`;
+
+  return {
+    id: nextUid('fb1111-lin'),
+    templateId: 'fb-1111-basic-lt',
+    chapterKey: 'ch4',
+    chapterLabel: 'Ch.04 Laplace 轉換',
+    topicTag: '4.1 基本 Laplace 轉換',
+    sourceStyle: '仿 FB 20261111 習題',
+    isExamStyle: true,
+    promptText: '求下列函數（$t \\ge 0$）之 Laplace 轉換：',
+    promptLatex: `\\mathcal{L}\\left\\{${expr}\\right\\}`,
+    hint: '套線性性質搭配 $\\mathcal{L}\\{t\\} = \\frac{1}{s^2}$ 與 $\\mathcal{L}\\{1\\} = \\frac{1}{s}$。',
+    steps: [
+      {
+        title: '逐項套用基本公式',
+        explanation: `將一次項與常數項分開轉換（$s > 0$）：`,
+        latex: ans,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFb1125Convolution(): QuizProblem {
+  const isCosConst = pick([true, false]);
+
+  if (isCosConst) {
+    const w = pick([2, 3, 4, 5]);
+    const c = pick([1, 2, 3, 4, 6]);
+    const f = makeFrac(c, w);
+    const coefStr = f.n === 1 && f.d === 1 ? '' : fracToLatex(f);
+    const ans = `${coefStr}\\sin(${w}t)`;
+
+    return {
+      id: nextUid('fb1125-conv-cos'),
+      templateId: 'fb-1125-convolution',
+      chapterKey: 'ch4',
+      chapterLabel: 'Ch.04 Laplace 轉換',
+      topicTag: '4.6 摺積定義積分',
+      sourceStyle: '仿 FB 20261125 習題1',
+      isExamStyle: true,
+      promptText: '利用摺積定義計算 $(f * g)(t)$：',
+      promptLatex: `f(t) = \\cos(${w}t), \\qquad g(t) = ${c}`,
+      hint: `套用定義 $(f*g)(t) = \\int_0^t f(\\tau)g(t-\\tau)\\,d\\tau$，此處 $g(t-\\tau) = ${c}$ 為常數！`,
+      steps: [
+        {
+          title: '代入摺積定義積分',
+          explanation: `將 $f(\\tau) = \\cos(${w}\\tau)$ 與 $g(t-\\tau) = ${c}$ 代入：`,
+          latex: `(f*g)(t) = \\int_0^t ${c === 1 ? '' : `${c}`}\\cos(${w}\\tau)\\,d\\tau`,
+        },
+        {
+          title: '直接積分並代入上下限',
+          explanation: '下限 $\\sin 0 = 0$，簡化分數係數：',
+          latex: `\\left.\\frac{${c}}{${w}}\\sin(${w}\\tau)\\right|_0^t = ${ans}`,
+        },
+      ],
+      answerLatex: ans,
+    };
+  }
+
+  const a = pick([1, 2, 3, 4]);
+  const expStr = a === 1 ? 'e^{-t}' : `e^{-${a}t}`;
+  const expTau = a === 1 ? 'e^{\\tau}' : `e^{${a}\\tau}`;
+  const ans =
+    a === 1 ? 't - 1 + e^{-t}' : `\\frac{${a}t - 1 + e^{-${a}t}}{${a * a}}`;
+
+  return {
+    id: nextUid('fb1125-conv-te'),
+    templateId: 'fb-1125-convolution',
+    chapterKey: 'ch4',
+    chapterLabel: 'Ch.04 Laplace 轉換',
+    topicTag: '4.6 摺積定義積分',
+    sourceStyle: '仿 FB 20261125 習題1',
+    isExamStyle: true,
+    promptText: '利用摺積定義計算 $(f * g)(t)$：',
+    promptLatex: `f(t) = t, \\qquad g(t) = ${expStr}`,
+    hint: `寫出 $\\int_0^t \\tau e^{-${a === 1 ? '' : a}(t-\\tau)}\\,d\\tau$，先把與 $\\tau$ 無關的 $${expStr}$ 提到積分外再做一次分部積分！`,
+    steps: [
+      {
+        title: `提出與 τ 無關的 ${expStr}`,
+        explanation: '拆分指數 $e^{-a(t-\\tau)} = e^{-at}\\cdot e^{a\\tau}$：',
+        latex: `(f*g)(t) = ${expStr}\\int_0^t \\tau ${expTau}\\,d\\tau`,
+      },
+      {
+        title: '做一次分部積分並代入上下限',
+        explanation: `利用 $\\int \\tau e^{a\\tau}\\,d\\tau = e^{a\\tau}\\left(\\frac{\\tau}{a} - \\frac{1}{a^2}\\right)$（此處 $a = ${a}$）：`,
+        latex: `${expStr}\\left[${expTau}\\left(${a === 1 ? '\\tau - 1' : `\\frac{\\tau}{${a}} - \\frac{1}{${a * a}}`}\\right)\\right]_0^t = ${ans}`,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFb1125IltTsin(): QuizProblem {
+  const k = pick([2, 3, 4, 5, 6, 7]);
+  const mult = pick([1, 3, 4, 5, 6]);
+  const m = k * mult;
+  const f = makeFrac(m, 2 * k);
+  const coefStr = f.n === 1 && f.d === 1 ? '' : fracToLatex(f);
+  const ans = `${coefStr}t\\sin(${k}t)`;
+
+  return {
+    id: nextUid('fb1125-ilt-tsin'),
+    templateId: 'fb-1125-ilt-tsin',
+    chapterKey: 'ch4',
+    chapterLabel: 'Ch.04 Laplace 轉換',
+    topicTag: '4.5 轉換的導數（反轉換）',
+    sourceStyle: '仿 FB 20261125 習題1 Q3',
+    isExamStyle: true,
+    promptText: '求下列反 Laplace 轉換：',
+    promptLatex: `\\mathcal{L}^{-1}\\!\\left\\{\\frac{${m}s}{(s^2 + ${k * k})^2}\\right\\}`,
+    hint: `記得 $\\mathcal{L}\\{t\\sin(${k}t)\\} = -\\frac{d}{ds}\\left(\\frac{${k}}{s^2+${k * k}}\\right) = \\frac{${2 * k}s}{(s^2+${k * k})^2}$，只需比對分子常數倍率！`,
+    steps: [
+      {
+        title: `寫出基準轉換式 L{t sin(${k}t)}`,
+        explanation: '對 $\\sin kt$ 套用乘 $t$ 公式 $-\\frac{d}{ds}F(s)$：',
+        latex: `\\mathcal{L}\\{t\\sin(${k}t)\\} = -\\frac{d}{ds}\\!\\left(\\frac{${k}}{s^2 + ${k * k}}\\right) = \\frac{${2 * k}s}{(s^2 + ${k * k})^2}`,
+      },
+      {
+        title: `調整倍率 ${m}/${2 * k} 取反轉換`,
+        explanation: '將係數提出即可直接讀出答案：',
+        latex: `${coefStr || '1'}\\,\\mathcal{L}^{-1}\\!\\left\\{\\frac{${2 * k}s}{(s^2 + ${k * k})^2}\\right\\} = ${ans}`,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFb1209SineSquare(): QuizProblem {
+  const h = pick([1, 2, 3, 4, 5]);
+  const p = pick(['pi', '1', '2', '3'] as const);
+  const pLatex = p === 'pi' ? '\\pi' : p;
+  const arg = p === 'pi' ? 'nx' : p === '1' ? 'n\\pi x' : `\\frac{n\\pi}{${p}}x`;
+  const twoH = 2 * h;
+  const ans = `f(x) = \\sum_{n=1}^{\\infty} \\frac{${twoH}\\bigl(1 - (-1)^n\\bigr)}{n\\pi}\\sin(${arg})`;
+
+  return {
+    id: nextUid('fb1209-sine-sq'),
+    templateId: 'fb-1209-sine-square',
+    chapterKey: 'ch5',
+    chapterLabel: 'Ch.05 傅立葉分析',
+    topicTag: '5.3 奇方波正弦級數展開',
+    sourceStyle: '仿 FB 20261209 習題2',
+    isExamStyle: true,
+    promptText: '將下列奇函數方波展開為傅立葉正弦級數：',
+    promptLatex: `f(x) = \\begin{cases} -${h}, & -${pLatex} < x < 0 \\\\ ${h}, & 0 < x < ${pLatex} \\end{cases}`,
+    hint: `此為奇函數（$a_0 = a_n = 0$），套 $b_n = \\frac{2}{p}\\int_0^p ${h}\\sin(${arg})\\,dx$ 並將 $\\cos(n\\pi)$ 改寫成 $(-1)^n$。`,
+    steps: [
+      {
+        title: '奇偶判別免算 a₀ 與 a_n',
+        explanation: `因 $f(-x) = -f(x)$ 為奇函數，半週期 $p = ${pLatex}$，只剩 $b_n$：`,
+        latex: `b_n = \\frac{2}{${pLatex}}\\int_0^{${pLatex}} ${h}\\sin(${arg})\\,dx`,
+      },
+      {
+        title: '積分並以 cos(nπ) = (-1)^n 化簡',
+        explanation: `不論 $p = ${pLatex}$ 為何，上下限代入皆化簡為同一形式：`,
+        latex: `b_n = \\frac{${twoH}}{n\\pi}\\bigl[1 - \\cos(n\\pi)\\bigr] = \\frac{${twoH}\\bigl(1 - (-1)^n\\bigr)}{n\\pi}`,
+      },
+      {
+        title: '寫出正弦級數展開式',
+        explanation: `代回 $\\sum_{n=1}^{\\infty} b_n\\sin(${arg})$（僅奇數項存活）：`,
+        latex: ans,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFb1216FiBox(): QuizProblem {
+  const k = pick([1, 2, 3, 4, 5]);
+  const a = pick([1, 2, 3, 4, 5]);
+  const isCos = pick([true, false]);
+  const twoK = 2 * k;
+  const aAlpha = a === 1 ? '\\alpha' : `${a}\\alpha`;
+
+  if (isCos) {
+    const ans = `f(x) = \\frac{${twoK}}{\\pi}\\int_0^{\\infty} \\frac{\\sin(${aAlpha})\\cos(\\alpha x)}{\\alpha}\\,d\\alpha`;
+    return {
+      id: nextUid('fb1216-fi-box-c'),
+      templateId: 'fb-1216-fi-box',
+      chapterKey: 'ch5',
+      chapterLabel: 'Ch.05 傅立葉分析',
+      topicTag: '5.5 餘弦傅立葉積分',
+      sourceStyle: '仿 FB 20261216 習題',
+      isExamStyle: true,
+      promptText: '求下列函數之**餘弦**傅立葉積分（Cosine F.I.）：',
+      promptLatex: `f(x) = \\begin{cases} ${k}, & 0 < x < ${a} \\\\ 0, & x > ${a} \\end{cases}`,
+      hint: `偶延拓餘弦 F.I. 係數前面是 $\\frac{2}{\\pi}$，$A(\\alpha) = \\int_0^{${a}} ${k}\\cos(\\alpha t)\\,dt$！`,
+      steps: [
+        {
+          title: '計算偶延拓頻譜係數 A(α)',
+          explanation: `僅 $[0, ${a}]$ 非零，直接積分：`,
+          latex: `A(\\alpha) = \\int_0^{${a}} ${k}\\cos(\\alpha t)\\,dt = \\frac{${k === 1 ? '' : k}\\sin(${aAlpha})}{\\alpha}`,
+        },
+        {
+          title: '代回餘弦 F.I. 公式（別漏乘 2/π！）',
+          explanation: '套 $f(x) = \\frac{2}{\\pi}\\int_0^\\infty A(\\alpha)\\cos(\\alpha x)\\,d\\alpha$：',
+          latex: ans,
+        },
+      ],
+      answerLatex: ans,
+    };
+  }
+
+  const ans = `f(x) = \\frac{${twoK}}{\\pi}\\int_0^{\\infty} \\frac{\\bigl[1 - \\cos(${aAlpha})\\bigr]\\sin(\\alpha x)}{\\alpha}\\,d\\alpha`;
+  return {
+    id: nextUid('fb1216-fi-box-s'),
+    templateId: 'fb-1216-fi-box',
+    chapterKey: 'ch5',
+    chapterLabel: 'Ch.05 傅立葉分析',
+    topicTag: '5.5 正弦傅立葉積分',
+    sourceStyle: '仿 FB 20261216 習題',
+    isExamStyle: true,
+    promptText: '求下列函數之**正弦**傅立葉積分（Sine F.I.）：',
+    promptLatex: `f(x) = \\begin{cases} ${k}, & 0 < x < ${a} \\\\ 0, & x > ${a} \\end{cases}`,
+    hint: `奇延拓正弦 F.I. 係數前面是 $\\frac{2}{\\pi}$，$B(\\alpha) = \\int_0^{${a}} ${k}\\sin(\\alpha t)\\,dt$！`,
+    steps: [
+      {
+        title: '計算奇延拓頻譜係數 B(α)',
+        explanation: `僅 $[0, ${a}]$ 非零，留意 $\\cos 0 = 1$：`,
+        latex: `B(\\alpha) = \\int_0^{${a}} ${k}\\sin(\\alpha t)\\,dt = \\frac{${k === 1 ? '' : k}\\bigl[1 - \\cos(${aAlpha})\\bigr]}{\\alpha}`,
+      },
+      {
+        title: '代回正弦 F.I. 公式（別漏乘 2/π！）',
+        explanation: '套 $f(x) = \\frac{2}{\\pi}\\int_0^\\infty B(\\alpha)\\sin(\\alpha x)\\,d\\alpha$：',
+        latex: ans,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFb1216FiExpEval(): QuizProblem {
+  const a = pick([2, 3, 4, 5, 6, 7]);
+  const aSq = a * a;
+  const twoA = 2 * a;
+  const ans = `\\frac{\\pi}{${twoA}}`;
+
+  return {
+    id: nextUid('fb1216-fi-exp'),
+    templateId: 'fb-1216-fi-exp-eval',
+    chapterKey: 'ch5',
+    chapterLabel: 'Ch.05 傅立葉分析',
+    topicTag: '5.5 餘弦 F.I. 求定積分',
+    sourceStyle: '仿 FB 20261216 習題2',
+    isExamStyle: true,
+    promptText: `先求 $f(x) = e^{-${a}x}\\;(x>0)$ 之餘弦 F.I.，再利用它求下列定積分：`,
+    promptLatex: `\\int_0^{\\infty} \\frac{1}{${aSq} + \\alpha^2}\\,d\\alpha`,
+    hint: `借用 Laplace 極限 $A(\\alpha) = \\mathcal{L}\\{\\cos\\alpha t\\}|_{s=${a}} = \\frac{${a}}{${aSq}+\\alpha^2}$，最後代入偶延拓連續點 $x = 0$！`,
+    steps: [
+      {
+        title: `求 A(α) 並寫出餘弦 F.I.（前面乘 2/π）`,
+        explanation: `利用 $A(\\alpha) = \\int_0^\\infty e^{-${a}t}\\cos(\\alpha t)\\,dt = \\frac{${a}}{${aSq}+\\alpha^2}$：`,
+        latex: `e^{-${a}x} = \\frac{2}{\\pi}\\int_0^{\\infty} \\frac{${a}\\cos(\\alpha x)}{${aSq} + \\alpha^2}\\,d\\alpha = \\frac{${twoA}}{\\pi}\\int_0^{\\infty} \\frac{\\cos(\\alpha x)}{${aSq} + \\alpha^2}\\,d\\alpha`,
+      },
+      {
+        title: '代入 x = 0（e⁰ = 1, cos 0 = 1）解出積分',
+        explanation: '將 $\\frac{${twoA}}{\\pi}$ 移項到等號左側：',
+        latex: `1 = \\frac{${twoA}}{\\pi}\\int_0^{\\infty} \\frac{1}{${aSq} + \\alpha^2}\\,d\\alpha \\implies \\int_0^{\\infty} \\frac{1}{${aSq} + \\alpha^2}\\,d\\alpha = ${ans}`,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFb1216FtOneSidedPde(): QuizProblem {
+  const c = pick([1, 2, 3, 4, 5]);
+  const a = pick([2, 3, 4, 5, 6, 7]);
+  const aSq = a * a;
+  const fBody = c === 1 ? `e^{-${a}x}` : `${c}e^{-${a}x}`;
+  const numLat = c === 1 ? `a + i\\alpha`.replace('a', `${a}`) : `${c}(${a} + i\\alpha)`;
+  const ans = `\\frac{${numLat}}{${aSq} + \\alpha^2}`;
+
+  return {
+    id: nextUid('fb1216-ft-pde'),
+    templateId: 'fb-1216-ft-onesided-pde',
+    chapterKey: 'ch5',
+    chapterLabel: 'Ch.05 傅立葉分析',
+    topicTag: '5.6 單邊指數 F.T.（PDE 慣例）',
+    sourceStyle: '仿 FB 20261216 習題3',
+    isExamStyle: true,
+    promptText: '使用 **PDE 慣例**（$e^{i\\alpha x}$）求下列函數之傅立葉轉換，並將分母有理化（不留 $i$）：',
+    promptLatex: `f(x) = \\begin{cases} ${fBody}, & x > 0 \\\\ 0, & x < 0 \\end{cases}`,
+    hint: `積分 $\\int_0^\\infty ${fBody} e^{i\\alpha x}\\,dx = \\frac{${c}}{${a} - i\\alpha}$，最後分子分母同乘共軛複數 $(${a} + i\\alpha)$！`,
+    steps: [
+      {
+        title: '套 PDE 慣例定義直接積分',
+        explanation: '僅 $[0, \\infty)$ 非零，上限趨近 $\\infty$ 時 $e^{-${a}x} \\to 0$：',
+        latex: `\\mathcal{F}\\{f(x)\\} = \\int_0^{\\infty} ${fBody} e^{i\\alpha x}\\,dx = \\left.\\frac{${c === 1 ? '' : c}e^{(i\\alpha - ${a})x}}{i\\alpha - ${a}}\\right|_0^{\\infty} = \\frac{${c}}{${a} - i\\alpha}`,
+      },
+      {
+        title: '分母有理化（老師叮嚀答案分母不留 i）',
+        explanation: `同乘 $(${a} + i\\alpha)$ 消去虛數：`,
+        latex: `\\frac{${c}}{${a} - i\\alpha}\\cdot\\frac{${a} + i\\alpha}{${a} + i\\alpha} = ${ans}`,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
+function genFb1223FtShiftedBox(): QuizProblem {
+  const k = pick([2, 3, 4, 5, 6]);
+  const a = pick([2, 3, 4, 5, 6]);
+  const x0 = pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]);
+  const L = x0 - a;
+  const R = x0 + a;
+  const argL = formatUnitStepArg(L);
+  const argR = formatUnitStepArg(R);
+  const twoK = 2 * k;
+  const phaseExp =
+    x0 === 1
+      ? 'e^{-i\\omega}'
+      : x0 === -1
+        ? 'e^{i\\omega}'
+        : x0 > 0
+          ? `e^{-i${x0}\\omega}`
+          : `e^{i${Math.abs(x0)}\\omega}`;
+  const ans = `${phaseExp}\\frac{${twoK}\\sin(${a}\\omega)}{\\omega}`;
+
+  return {
+    id: nextUid('fb1223-shift-box'),
+    templateId: 'fb-1223-ft-shifted-box',
+    chapterKey: 'ch5',
+    chapterLabel: 'Ch.05 傅立葉分析',
+    topicTag: '5.6 偏心方波 F.T.（時移特性）',
+    sourceStyle: '仿 FB 20261223 習題1',
+    isExamStyle: true,
+    promptText: '使用 CS 慣例（$e^{-i\\omega x}$）與時移特性求下列偏心方波之傅立葉轉換：',
+    promptLatex: `g(x) = ${k}\\bigl[H(${argL}) - H(${argR})\\bigr]`,
+    hint: `先找區間 $[${L}, ${R}]$ 的中心點 $x_0 = \\frac{${L}+${R}}{2} = ${x0}$ 與半寬 $a = \\frac{${R}-(${L})}{2} = ${a}$！`,
+    steps: [
+      {
+        title: `辨識中心點 x₀ = ${x0} 與半寬 a = ${a}`,
+        explanation: `對稱方波基底 $f(x) = ${k}[H(x+${a}) - H(x-${a})]$，而 $g(x) = f(${formatUnitStepArg(x0)})$：`,
+        latex: `F(\\omega) = \\frac{2\\cdot ${k}\\sin(${a}\\omega)}{\\omega} = \\frac{${twoK}\\sin(${a}\\omega)}{\\omega}`,
+      },
+      {
+        title: `套時移特性乘上相位因子 ${phaseExp}`,
+        explanation: `由 $f(x - x_0) \\xrightarrow{\\mathcal{F}} e^{-i\\omega x_0}F(\\omega)$（此處 $x_0 = ${x0}$）：`,
+        latex: ans,
+      },
+    ],
+    answerLatex: ans,
+  };
+}
+
 export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
   // Ch.04 (12-9.pdf P.8 & IMG_3908.jpg core exam drills)
   {
@@ -1302,6 +1769,7 @@ export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
     chapterKey: 'ch4',
     label: '第一平移 ℒ{tⁿ eᵃᵗ}',
     isExamStyle: true,
+    isFbHomework: true,
     generate: genLaplaceFirstShiftPoly,
   },
   {
@@ -1316,6 +1784,7 @@ export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
     chapterKey: 'ch4',
     label: '乘 t 微分 ℒ{t sin/cos}',
     isExamStyle: true,
+    isFbHomework: true,
     generate: genLaplaceTTimesTrig,
   },
   {
@@ -1323,6 +1792,7 @@ export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
     chapterKey: 'ch4',
     label: '反轉換配階乘',
     isExamStyle: true,
+    isFbHomework: true,
     generate: genIltPowerLinear,
   },
   {
@@ -1330,6 +1800,7 @@ export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
     chapterKey: 'ch4',
     label: '反轉換配方法',
     isExamStyle: true,
+    isFbHomework: true,
     generate: genIltCompleteSquare,
   },
   {
@@ -1337,6 +1808,7 @@ export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
     chapterKey: 'ch4',
     label: '三項部分分式遮蓋法',
     isExamStyle: true,
+    isFbHomework: true,
     generate: genIltPartialFractions3,
   },
   {
@@ -1344,6 +1816,7 @@ export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
     chapterKey: 'ch4',
     label: 'Laplace 解齊性 IVP',
     isExamStyle: true,
+    isFbHomework: true,
     generate: genLaplaceIvpHomog,
   },
   {
@@ -1351,6 +1824,7 @@ export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
     chapterKey: 'ch4',
     label: 'Laplace 解非齊性 IVP (多項式)',
     isExamStyle: true,
+    isFbHomework: true,
     generate: genLaplaceIvpNonhomogPoly,
   },
   {
@@ -1358,7 +1832,73 @@ export const QUIZ_TEMPLATES: QuizTemplateMeta[] = [
     chapterKey: 'ch4',
     label: 'Laplace 解非齊性 IVP (指數)',
     isExamStyle: true,
+    isFbHomework: true,
     generate: genLaplaceIvpNonhomogExp,
+  },
+  // Additional FB Homework ("習題") procedural templates (11/11–12/23)
+  {
+    id: 'fb-1111-basic-lt',
+    chapterKey: 'ch4',
+    label: 'FB 11/11 基本 L.T.',
+    isExamStyle: true,
+    isFbHomework: true,
+    generate: genFb1111BasicLt,
+  },
+  {
+    id: 'fb-1125-convolution',
+    chapterKey: 'ch4',
+    label: 'FB 11/25 摺積定義積分',
+    isExamStyle: true,
+    isFbHomework: true,
+    generate: genFb1125Convolution,
+  },
+  {
+    id: 'fb-1125-ilt-tsin',
+    chapterKey: 'ch4',
+    label: 'FB 11/25 反轉換 t sin kt',
+    isExamStyle: true,
+    isFbHomework: true,
+    generate: genFb1125IltTsin,
+  },
+  {
+    id: 'fb-1209-sine-square',
+    chapterKey: 'ch5',
+    label: 'FB 12/09 奇方波正弦級數',
+    isExamStyle: true,
+    isFbHomework: true,
+    generate: genFb1209SineSquare,
+  },
+  {
+    id: 'fb-1216-fi-box',
+    chapterKey: 'ch5',
+    label: 'FB 12/16 方波餘弦／正弦 F.I.',
+    isExamStyle: true,
+    isFbHomework: true,
+    generate: genFb1216FiBox,
+  },
+  {
+    id: 'fb-1216-fi-exp-eval',
+    chapterKey: 'ch5',
+    label: 'FB 12/16 餘弦 F.I. 求定積分',
+    isExamStyle: true,
+    isFbHomework: true,
+    generate: genFb1216FiExpEval,
+  },
+  {
+    id: 'fb-1216-ft-onesided-pde',
+    chapterKey: 'ch5',
+    label: 'FB 12/16 單邊指數 F.T. (PDE)',
+    isExamStyle: true,
+    isFbHomework: true,
+    generate: genFb1216FtOneSidedPde,
+  },
+  {
+    id: 'fb-1223-ft-shifted-box',
+    chapterKey: 'ch5',
+    label: 'FB 12/23 偏心方波 F.T.',
+    isExamStyle: true,
+    isFbHomework: true,
+    generate: genFb1223FtShiftedBox,
   },
   // Ch.02
   {
@@ -1622,6 +2162,34 @@ export function buildOriginalNotePool(chapters: ChapterModule[]): QuizProblem[] 
   }
 
   return pool;
+}
+
+export const FB_HOMEWORK_TEMPLATE_COUNT = QUIZ_TEMPLATES.filter(
+  (t) => t.isFbHomework
+).length;
+
+export function generateFbHomeworkBatch(
+  selectedChapters: QuizChapterKey[],
+  count: number
+): QuizProblem[] {
+  let templates = QUIZ_TEMPLATES.filter(
+    (t) => t.isFbHomework && selectedChapters.includes(t.chapterKey)
+  );
+  if (templates.length === 0) {
+    templates = QUIZ_TEMPLATES.filter((t) => t.isFbHomework);
+  }
+
+  const chosen: QuizTemplateMeta[] = [];
+  if (count <= templates.length) {
+    chosen.push(...pickDistinct(templates, count));
+  } else {
+    chosen.push(...pickDistinct(templates, templates.length));
+    while (chosen.length < count) {
+      chosen.push(pick(templates));
+    }
+  }
+
+  return chosen.map((tpl) => tpl.generate());
 }
 
 export function generateProceduralBatch(

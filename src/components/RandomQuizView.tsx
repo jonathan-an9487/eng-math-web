@@ -13,6 +13,8 @@ import { ChapterModule } from '../types/curriculum';
 import type { AppEdition } from '../content/registry';
 import {
   buildOriginalNotePool,
+  FB_HOMEWORK_TEMPLATE_COUNT,
+  generateFbHomeworkBatch,
   generateProceduralBatch,
   QuizChapterKey,
   QuizProblem,
@@ -28,7 +30,7 @@ interface RandomQuizViewProps {
   onOpenCheatSheet: () => void;
 }
 
-type QuizSourceMode = 'procedural' | 'original';
+type QuizSourceMode = 'procedural' | 'fb-homework' | 'original';
 type BatchCount = 1 | 3 | 5;
 
 interface QuizItemProgress {
@@ -75,7 +77,11 @@ function loadPersistedSession(
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PersistedQuizSession>;
     const sourceMode: QuizSourceMode =
-      parsed.sourceMode === 'original' ? 'original' : 'procedural';
+      parsed.sourceMode === 'original'
+        ? 'original'
+        : parsed.sourceMode === 'fb-homework'
+          ? 'fb-homework'
+          : 'procedural';
     const batchCount: BatchCount =
       parsed.batchCount === 1 || parsed.batchCount === 3 || parsed.batchCount === 5
         ? parsed.batchCount
@@ -272,10 +278,18 @@ const QuizProblemItem: React.FC<ProblemCardProps> = ({
         <button
           onClick={onSwapSameType}
           className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-m3-muted transition hover:bg-m3-surface-low hover:text-m3-primary"
-          title={sourceMode === 'procedural' ? '同題型換一組新數字' : '換抽另一題原題'}
+          title={
+            sourceMode === 'procedural' || sourceMode === 'fb-homework'
+              ? '同題型換一組新數字'
+              : '換抽另一題原題'
+          }
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          <span>{sourceMode === 'procedural' ? '換同型新數字' : '換另一題'}</span>
+          <span>
+            {sourceMode === 'procedural' || sourceMode === 'fb-homework'
+              ? '換同型新數字'
+              : '換另一題'}
+          </span>
         </button>
       </div>
 
@@ -379,6 +393,9 @@ export const RandomQuizView: React.FC<RandomQuizViewProps> = ({
       const effectiveKeys = scopedKeys.length > 0 ? scopedKeys : availableKeys;
       if (mode === 'procedural') {
         return generateProceduralBatch(effectiveKeys, examOnly, count);
+      }
+      if (mode === 'fb-homework') {
+        return generateFbHomeworkBatch(effectiveKeys, count);
       }
       let filtered = originalPool.filter((p) => effectiveKeys.includes(p.chapterKey));
       if (examOnly) {
@@ -488,7 +505,7 @@ export const RandomQuizView: React.FC<RandomQuizViewProps> = ({
   const handleSwapSingle = (idx: number) => {
     const target = problems[idx];
     if (!target) return;
-    if (sourceMode === 'procedural') {
+    if (sourceMode === 'procedural' || sourceMode === 'fb-homework') {
       const replacement = regenerateSameTemplate(target.templateId, originalPool);
       if (replacement) {
         setProblems((prev) => prev.map((p, i) => (i === idx ? replacement : p)));
@@ -534,18 +551,18 @@ export const RandomQuizView: React.FC<RandomQuizViewProps> = ({
 
   return (
     <div>
-      {/* Top Centered 2-Segment Mode Bar */}
+      {/* Top Centered 3-Segment Mode Bar */}
       <div className="sticky top-12 z-20 -mx-5 mb-9 bg-m3-surface/92 px-5 py-3 backdrop-blur-md sm:-mx-10 sm:px-10 lg:top-0 lg:-mx-12 lg:px-12 lg:py-4">
         <div
           role="tablist"
           aria-label="出題模式切換"
-          className="mx-auto grid w-full max-w-md grid-cols-2 rounded-full border border-m3-outline-variant bg-m3-surface-low p-1"
+          className="mx-auto grid w-full max-w-xl grid-cols-3 rounded-full border border-m3-outline-variant bg-m3-surface-low p-1"
         >
           <button
             role="tab"
             aria-selected={sourceMode === 'procedural'}
             onClick={() => handleModeChange('procedural')}
-            className={`rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm ${
+            className={`rounded-full px-3 py-2 text-xs font-medium transition sm:px-4 sm:text-sm ${
               sourceMode === 'procedural'
                 ? 'bg-m3-secondary-container text-m3-on-secondary-container'
                 : 'text-m3-on-surface-variant hover:text-m3-on-surface'
@@ -555,9 +572,21 @@ export const RandomQuizView: React.FC<RandomQuizViewProps> = ({
           </button>
           <button
             role="tab"
+            aria-selected={sourceMode === 'fb-homework'}
+            onClick={() => handleModeChange('fb-homework')}
+            className={`rounded-full px-3 py-2 text-xs font-medium transition sm:px-4 sm:text-sm ${
+              sourceMode === 'fb-homework'
+                ? 'bg-m3-secondary-container text-m3-on-secondary-container'
+                : 'text-m3-on-surface-variant hover:text-m3-on-surface'
+            }`}
+          >
+            FB 習題無限練
+          </button>
+          <button
+            role="tab"
             aria-selected={sourceMode === 'original'}
             onClick={() => handleModeChange('original')}
-            className={`rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm ${
+            className={`rounded-full px-3 py-2 text-xs font-medium transition sm:px-4 sm:text-sm ${
               sourceMode === 'original'
                 ? 'bg-m3-secondary-container text-m3-on-secondary-container'
                 : 'text-m3-on-surface-variant hover:text-m3-on-surface'
@@ -577,12 +606,18 @@ export const RandomQuizView: React.FC<RandomQuizViewProps> = ({
               PRACTICE GENERATOR ・ 隨機出題器
             </div>
             <h1 className="mt-2 text-3xl font-medium tracking-tight text-m3-on-surface sm:text-[2.6rem] sm:leading-tight">
-              {sourceMode === 'procedural' ? '隨機變題練習卷' : '課堂原題隨機抽考'}
+              {sourceMode === 'fb-homework'
+                ? 'FB 習題無限變題練習區'
+                : sourceMode === 'procedural'
+                  ? '隨機變題練習卷'
+                  : '課堂原題隨機抽考'}
             </h1>
             <p className="mt-2 text-[15px] leading-relaxed text-m3-on-surface-variant">
-              {sourceMode === 'procedural'
-                ? '依照筆記 EX、12-9.pdf p.8 與 IMG_3908.jpg 題型自動換數字出題，保證乾淨整數與分數解；先自己在紙上寫完再展開步驟核對。'
-                : '從全站課堂筆記 EX、12-9.pdf p.8 與 IMG_3908.jpg 原題中隨機抽考，考前快速刷熟老師寫過的經典題。'}
+              {sourceMode === 'fb-homework'
+                ? '嚴格只收錄 FB 社團期中考後全部 9 份「習題」（11/11–12/23，不含課堂練習），自動換數字無限刷題，每題附完整解題步驟。'
+                : sourceMode === 'procedural'
+                  ? '依照筆記 EX、12-9.pdf p.8 與 IMG_3908.jpg 題型自動換數字出題，保證乾淨整數與分數解；先自己在紙上寫完再展開步驟核對。'
+                  : '從全站課堂筆記 EX、12-9.pdf p.8 與 IMG_3908.jpg 原題中隨機抽考，考前快速刷熟老師寫過的經典題。'}
             </p>
           </header>
 
@@ -590,7 +625,10 @@ export const RandomQuizView: React.FC<RandomQuizViewProps> = ({
           <div className="mt-6 space-y-3 border-b border-m3-outline-variant/60 pb-6">
             {/* Row 1: Chapter Pills + Exam-Style Preset */}
             <div className="flex flex-wrap items-center gap-1.5">
-              {availableChapterOptions.map((opt) => {
+              {(sourceMode === 'fb-homework'
+                ? availableChapterOptions.filter((opt) => opt.key === 'ch4' || opt.key === 'ch5')
+                : availableChapterOptions
+              ).map((opt) => {
                 const active = selectedChapters.includes(opt.key);
                 return (
                   <button
@@ -607,17 +645,23 @@ export const RandomQuizView: React.FC<RandomQuizViewProps> = ({
                 );
               })}
 
-              <button
-                onClick={handleToggleExamStyle}
-                className={`inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
-                  onlyExamStyle
-                    ? 'border-m3-primary bg-m3-primary-container text-m3-on-primary-container'
-                    : 'border-m3-outline-variant text-m3-on-surface-variant hover:bg-m3-surface-low'
-                }`}
-              >
-                <Sparkles className="h-3 w-3" />
-                <span>只出 12-9 P.8 / IMG_3908 高頻考型</span>
-              </button>
+              {sourceMode === 'fb-homework' ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-m3-outline-variant px-3.5 py-1.5 text-xs text-m3-muted">
+                  11/11–12/23 共 9 份 FB 習題（{FB_HOMEWORK_TEMPLATE_COUNT} 題型・不含課堂練習）
+                </span>
+              ) : (
+                <button
+                  onClick={handleToggleExamStyle}
+                  className={`inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                    onlyExamStyle
+                      ? 'border-m3-primary bg-m3-primary-container text-m3-on-primary-container'
+                      : 'border-m3-outline-variant text-m3-on-surface-variant hover:bg-m3-surface-low'
+                  }`}
+                >
+                  <Sparkles className="h-3 w-3" />
+                  <span>只出 12-9 P.8 / IMG_3908 高頻考型</span>
+                </button>
+              )}
             </div>
 
             {/* Row 2: Batch Count + Primary Reroll Button */}
